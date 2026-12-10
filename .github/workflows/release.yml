@@ -65,7 +65,7 @@ jobs:
           archive: false
 
       - name: Sign launcher
-        uses: signpath/github-action-submit-signing-request@v2
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: fcba8f0f-2f8a-4e8a-bb02-1734b44f73ca
@@ -117,7 +117,7 @@ jobs:
           archive: false
 
       - name: Sign installer
-        uses: signpath/github-action-submit-signing-request@v2
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: fcba8f0f-2f8a-4e8a-bb02-1734b44f73ca
