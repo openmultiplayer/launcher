@@ -1,4 +1,4 @@
-export const BUILD_VERSION = "7";
+export const BUILD_VERSION = "8";
 
 const params = new URLSearchParams(window.location.search);
 const attachedId = params.get("attached_id");
