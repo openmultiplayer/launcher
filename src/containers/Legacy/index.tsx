@@ -340,7 +340,7 @@ export default function LegacyBrowser({
         })}
         <View style={styles.nickname}>
           <label htmlFor="legacy-nickname" style={{ color: color.quiet }}>
-            {t("name")}
+            {t("nickname")}
           </label>
           <LegacyNickname
             id="legacy-nickname"

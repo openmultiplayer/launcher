@@ -32,7 +32,7 @@ export default {
   locked: "已上锁",
   unlocked: "未上锁",
   openmp_server: "open.mp 服务器",
-  name: "昵称",
+  name: "名称",
   ping: "延迟",
   mode: "模式",
   filter_servers: "服务器筛选",
