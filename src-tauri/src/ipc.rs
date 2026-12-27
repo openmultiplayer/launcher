@@ -143,6 +143,92 @@ fn create_overlay_window(app: &tauri::AppHandle, pid: i32) -> Option<u32> {
     }
 }
 
+/// True when the TCP peer of `stream` is the process `pid`.
+///
+/// On Windows the owner comes from the TCP connection table, so a process cannot claim the PID of
+/// another process. Under Wine the table may be empty; then the claim is accepted as before, which
+/// means the check does not protect Wine users yet (see the PR description).
+fn peer_is_process(stream: &TcpStream, pid: u32) -> bool {
+    #[cfg(windows)]
+    {
+        match peer_owner_pid(stream) {
+            Some(owner) => owner == pid,
+            None => crate::wine::is_wine(),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (stream, pid);
+        true
+    }
+}
+
+#[cfg(windows)]
+fn peer_owner_pid(stream: &TcpStream) -> Option<u32> {
+    use std::net::SocketAddr;
+    use windows_sys::Win32::NetworkManagement::IpHelper::{
+        GetExtendedTcpTable, MIB_TCPROW_OWNER_PID, MIB_TCPTABLE_OWNER_PID,
+        TCP_TABLE_OWNER_PID_CONNECTIONS,
+    };
+
+    const AF_INET_FAMILY: u32 = 2;
+
+    let SocketAddr::V4(peer) = stream.peer_addr().ok()? else {
+        return None;
+    };
+    // Port fields of the table keep network byte order in the low 16 bits.
+    let peer_port = peer.port().to_be() as u32;
+    let local_addr = u32::from_ne_bytes(peer.ip().octets());
+    let ipc_port = IPC_PORT.to_be() as u32;
+
+    let mut size: u32 = 0;
+    unsafe {
+        GetExtendedTcpTable(
+            std::ptr::null_mut(),
+            &mut size,
+            0,
+            AF_INET_FAMILY,
+            TCP_TABLE_OWNER_PID_CONNECTIONS,
+            0,
+        );
+    }
+    if size == 0 {
+        return None;
+    }
+    // u64 storage keeps the buffer 8-byte aligned for the table header.
+    let mut buf = vec![0u64; (size as usize + 7) / 8];
+    let rc = unsafe {
+        GetExtendedTcpTable(
+            buf.as_mut_ptr() as *mut _,
+            &mut size,
+            0,
+            AF_INET_FAMILY,
+            TCP_TABLE_OWNER_PID_CONNECTIONS,
+            0,
+        )
+    };
+    if rc != 0 {
+        return None;
+    }
+    let header = buf.as_ptr() as *const MIB_TCPTABLE_OWNER_PID;
+    let count = unsafe { (*header).dwNumEntries } as usize;
+    let row_size = std::mem::size_of::<MIB_TCPROW_OWNER_PID>();
+    if count > (size as usize).saturating_sub(std::mem::size_of::<u32>()) / row_size {
+        return None;
+    }
+    let rows_ptr = unsafe { std::ptr::addr_of!((*header).table) as *const MIB_TCPROW_OWNER_PID };
+    let rows = unsafe { std::slice::from_raw_parts(rows_ptr, count) };
+
+    // The game's end of the connection: local = (game, peer_port), remote = (launcher, IPC_PORT).
+    rows.iter()
+        .find(|row| {
+            (row.dwLocalPort & 0xFFFF) == peer_port
+                && row.dwLocalAddr == local_addr
+                && (row.dwRemotePort & 0xFFFF) == ipc_port
+        })
+        .map(|row| row.dwOwningPid)
+}
+
 pub fn listen_for_ipc(app_handle: AppHandle) {
     thread::spawn(move || {
         let listener = match TcpListener::bind(format!("127.0.0.1:{}", IPC_PORT)) {
@@ -174,18 +260,33 @@ pub fn listen_for_ipc(app_handle: AppHandle) {
                         if line.starts_with("init:") {
                             if let Some(pid_str) = line.strip_prefix("init:") {
                                 if let Ok(pid) = pid_str.trim().parse::<i32>() {
-                                    if client_pid.is_none() && pid > 0 {
+                                    // Only the process that owns this socket may register that PID, and a
+                                    // live entry is never replaced by another connection (GitHub #444).
+                                    if client_pid.is_none()
+                                        && pid > 0
+                                        && peer_is_process(&stream, pid as u32)
+                                    {
                                         if let Ok(stream_clone) = stream.try_clone() {
                                             if let Ok(mut clients) = GAME_CLIENTS.lock() {
-                                                clients.insert(
-                                                    pid,
-                                                    GameClient {
-                                                        stream: stream_clone,
-                                                        overlay_window_id: None,
-                                                        connection_id,
-                                                    },
-                                                );
-                                                client_pid = Some(pid);
+                                                let taken = clients
+                                                    .get(&pid)
+                                                    .map_or(false, |c| c.connection_id != connection_id);
+                                                if !taken {
+                                                    clients.insert(
+                                                        pid,
+                                                        GameClient {
+                                                            stream: stream_clone,
+                                                            overlay_window_id: None,
+                                                            connection_id,
+                                                        },
+                                                    );
+                                                    client_pid = Some(pid);
+                                                } else {
+                                                    log::warn!(
+                                                        "IPC: refused to replace the live client for PID {}",
+                                                        pid
+                                                    );
+                                                }
                                             }
                                         }
                                         if client_pid == Some(pid) {
