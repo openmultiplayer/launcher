@@ -4,6 +4,7 @@ export default {
   partners: "合作方",
   recently_joined: "最近加入",
   nickname: "暱稱",
+  remove_recent_nickname: "從歷史記錄中移除 {{nickname}}",
   settings: "設置",
   minimize: "最小化",
   maximize: "最大化",

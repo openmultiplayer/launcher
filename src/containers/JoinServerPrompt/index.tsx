@@ -10,11 +10,10 @@ import {
 } from "react";
 import {
   Image,
-  Pressable,
   StyleSheet,
   TextInput,
-  TouchableOpacity,
   View,
+  type TextStyle,
   type ViewStyle,
 } from "react-native";
 import Dialog from "../Legacy/Dialog";
@@ -24,17 +23,18 @@ import {
   LegacyButton,
   LegacyField,
   LegacyIcon,
-  LegacyNickname,
   LegacyText,
   LegacyTextInput,
   legacyInput,
 } from "../Legacy/Controls";
 import { legacyColor as color, legacyInputStyle } from "../Legacy/styles";
-import { useRecentNicknames } from "../../hooks/useRecentNicknames";
+import { useModalPresence } from "../../hooks/useModalPresence";
 import { Details } from "../Legacy/Inspector";
 import DropdownList from "../../components/DropdownList";
 import FeatureDisabledOverlay from "../../components/FeatureDisabledOverlay";
+import HoverPressable, { tintHover } from "../../components/HoverPressable";
 import Icon from "../../components/Icon";
+import NicknameAutocomplete from "../../components/NicknameAutocomplete";
 import StaticModal from "../../components/StaticModal";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import {
@@ -58,6 +58,7 @@ import { SAMPDLLVersions } from "../../utils/types";
 
 const JoinServerPrompt = () => {
   const { visible, server, showPrompt } = useJoinServerPrompt();
+  const { mounted, closing } = useModalPresence(visible);
   const {
     getServerSettings,
     setServerSettings,
@@ -76,7 +77,8 @@ const JoinServerPrompt = () => {
   }>();
   const versionRequest = useRef(0);
   const [perServerNickname, setPerServerNickname] = useState("");
-  const { nickName, gtasaPath, recentNicknames } = useSettings();
+  const { nickName, gtasaPath, recentNicknames, removeRecentNickname } =
+    useSettings();
 
   const settings = useMemo(() => {
     if (server) {
@@ -91,9 +93,10 @@ const JoinServerPrompt = () => {
     (detectedVersion?.key === versionKey ? detectedVersion.version : undefined);
 
   useEffect(() => {
+    if (!visible) return;
     const request = ++versionRequest.current;
     setDetectedVersion(undefined);
-    if (!visible || !server || settings?.sampVersion) return;
+    if (!server || settings?.sampVersion) return;
 
     const detectVersion = async () => {
       const version = await getInitialSampVersion();
@@ -124,12 +127,13 @@ const JoinServerPrompt = () => {
   }, [visible, server?.ip, server?.port]);
 
   useEffect(() => {
-    setPassword(server && server.password ? server.password : "");
-  }, [server]);
+    if (!visible) return;
+    setPassword(server?.password ?? "");
+  }, [visible, server?.ip, server?.port, server?.password]);
 
   useEffect(() => {
     setPasswordVisible(false);
-  }, [server, visible]);
+  }, [visible, server?.ip, server?.port]);
 
   const passwordToggleLabel = t(
     passwordVisible ? "hide_password" : "show_password"
@@ -193,9 +197,6 @@ const JoinServerPrompt = () => {
     [server, settings, setServerSettings]
   );
 
-  const { dropdownOpen, openDropdown, closeDropdown, selectNickname } =
-    useRecentNicknames(handleNicknameChange);
-
   const handleConnect = useCallback(() => {
     if (server && selectedVersion) {
       if (server.hasPassword && password.length) {
@@ -245,7 +246,7 @@ const JoinServerPrompt = () => {
     [server, settings, perServerNickname, setServerSettings, versionKey]
   );
 
-  if (!visible) {
+  if (!mounted) {
     return null;
   }
 
@@ -254,7 +255,11 @@ const JoinServerPrompt = () => {
       bannerUrl ||
       (themeType === "dark" ? server.omp?.bannerLight : server.omp?.bannerDark);
     return (
-      <Dialog title={t("legacy_properties")} onClose={() => showPrompt(false)}>
+      <Dialog
+        title={t("legacy_properties")}
+        onClose={() => showPrompt(false)}
+        closing={closing}
+      >
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -289,9 +294,7 @@ const JoinServerPrompt = () => {
               <View style={styles.passwordField}>
                 <LegacyTextInput
                   dataSet={{ initialFocus: "" }}
-                  accessibilityLabel={t(
-                    "server_join_prompt_enter_password"
-                  )}
+                  aria-label={t("server_join_prompt_enter_password")}
                   secureTextEntry={!passwordVisible}
                   style={[legacyInput, legacyProperties.passwordInput]}
                   value={password}
@@ -319,16 +322,15 @@ const JoinServerPrompt = () => {
           )}
           <View style={legacyProperties.nickname}>
             <label htmlFor="legacy-server-nickname">{t("nickname")}</label>
-            <LegacyNickname
+            <NicknameAutocomplete
               id="legacy-server-nickname"
               initialFocus={!server.hasPassword}
               value={perServerNickname}
               placeholder={nickName}
               onChange={handleNicknameChange}
-              onFocus={openDropdown}
-              onBlur={closeDropdown}
-              suggestions={dropdownOpen ? recentNicknames : []}
-              onSelect={selectNickname}
+              suggestions={recentNicknames}
+              onRemove={removeRecentNickname}
+              ariaLabel={t("nickname")}
             />
           </View>
           <LegacyField label={t("samp_version")}>
@@ -375,6 +377,7 @@ const JoinServerPrompt = () => {
     <StaticModal
       label={t("legacy_properties")}
       onDismiss={() => showPrompt(false)}
+      closing={closing}
     >
       <View
         style={[
@@ -450,9 +453,8 @@ const JoinServerPrompt = () => {
               </Text>
               <View style={styles.passwordField}>
                 <TextInput
-                  accessibilityLabel={t(
-                    "server_join_prompt_enter_password"
-                  )}
+                  {...{ dataSet: { initialFocus: "" } }}
+                  aria-label={t("server_join_prompt_enter_password")}
                   placeholderTextColor={theme.textPlaceholder}
                   placeholder={t(
                     "server_join_prompt_enter_password_input_placeholder"
@@ -466,15 +468,12 @@ const JoinServerPrompt = () => {
                     styles.passwordInput,
                   ]}
                 />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={passwordToggleLabel}
+                <HoverPressable
+                  role="button"
+                  aria-label={passwordToggleLabel}
                   aria-pressed={passwordVisible}
                   onPress={() => setPasswordVisible((visible) => !visible)}
-                  style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
-                    styles.passwordToggle,
-                    hovered && { backgroundColor: ui.hover },
-                  ]}
+                  style={styles.passwordToggle}
                 >
                   <Icon
                     svg
@@ -484,54 +483,30 @@ const JoinServerPrompt = () => {
                     size={16}
                     color={theme.textSecondary}
                   />
-                </Pressable>
+                </HoverPressable>
               </View>
             </View>
           )}
 
-          <View style={[styles.field, styles.nicknameSection]}>
+          <View style={styles.field}>
             <Text semibold color={theme.textPrimary} size={2}>
               {t("nickname")}
             </Text>
-            <View>
-              <TextInput
-                placeholderTextColor={theme.textPlaceholder}
-                placeholder={nickName}
-                value={perServerNickname}
-                onChangeText={handleNicknameChange}
-                onFocus={openDropdown}
-                onBlur={closeDropdown}
-                style={[
-                  defaultDialogStyles.input,
-                  inputColors,
-                  !perServerNickname.length && styles.inheritedNickname,
-                ]}
-              />
-              {dropdownOpen && recentNicknames.length > 0 && (
-                <View
-                  style={[
-                    styles.dropdown,
-                    {
-                      backgroundColor: theme.itemBackgroundColor,
-                      borderColor: ui.edge,
-                    },
-                  ]}
-                >
-                  {recentNicknames.map((name) => (
-                    <Pressable
-                      key={name}
-                      onPress={() => selectNickname(name)}
-                      style={styles.dropdownItem}
-                    >
-                      <Text color={theme.textPrimary}>{name}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </View>
+            <NicknameAutocomplete
+              value={perServerNickname}
+              onChange={handleNicknameChange}
+              suggestions={recentNicknames}
+              onRemove={removeRecentNickname}
+              placeholder={nickName}
+              ariaLabel={t("nickname")}
+              initialFocus={!server?.hasPassword}
+              style={{
+                fontStyle: !perServerNickname.length ? "italic" : undefined,
+              }}
+            />
           </View>
 
-          <TouchableOpacity
+          <HoverPressable
             style={[
               defaultDialogStyles.button,
               styles.connectAction,
@@ -540,19 +515,21 @@ const JoinServerPrompt = () => {
                 opacity: selectedVersion ? 1 : 0.6,
               },
             ]}
+            hoverStyle={tintHover}
             onPress={handleConnect}
             disabled={!selectedVersion}
           >
             <Text semibold color="#FFFFFF" size={2}>
               {t("connect")}
             </Text>
-          </TouchableOpacity>
+          </HoverPressable>
 
           <View style={[styles.field, styles.versionSection]}>
             <Text semibold color={theme.textPrimary} size={2}>
               {t("samp_version")}
             </Text>
             <DropdownList
+              ariaLabel={t("samp_version")}
               style={[
                 styles.versionDropdown,
                 { backgroundColor: ui.inputFill },
@@ -567,8 +544,8 @@ const JoinServerPrompt = () => {
           </View>
         </View>
 
-        <TouchableOpacity
-          accessibilityLabel={t("close")}
+        <HoverPressable
+          aria-label={t("close")}
           style={[
             defaultDialogStyles.close,
             { backgroundColor: ui.controlFill },
@@ -581,7 +558,7 @@ const JoinServerPrompt = () => {
             size={16}
             color={theme.textPrimary}
           />
-        </TouchableOpacity>
+        </HoverPressable>
       </View>
     </StaticModal>
   );
@@ -614,23 +591,13 @@ const styles = StyleSheet.create({
   logo: { width: 44, height: 44, borderRadius: 22, borderWidth: 2 },
   serverName: { flex: 1, minWidth: 0, gap: 2 },
   hostname: { fontSize: 17 },
-  address: { fontVariant: ["tabular-nums"], fontSize: 13 },
+  address: {
+    fontVariant: "tabular-nums" as unknown as TextStyle["fontVariant"],
+    fontSize: 13,
+  },
   field: { gap: 5 },
   connectAction: { order: 1 } as ViewStyle,
-  nicknameSection: { zIndex: 110 },
-  inheritedNickname: { fontStyle: "italic" },
   versionSection: { zIndex: 90 },
-  dropdown: {
-    position: "absolute",
-    top: 35,
-    left: 0,
-    right: 0,
-    borderRadius: defaultSize.radius,
-    borderWidth: 1,
-    overflow: "hidden",
-    zIndex: 100,
-  },
-  dropdownItem: { paddingHorizontal: 10, paddingVertical: 6 },
   versionDropdown: { height: 34, width: "100%" },
   overlay: { zIndex: 101 },
 });

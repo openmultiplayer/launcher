@@ -1,10 +1,11 @@
 import { shell } from "@tauri-apps/api";
 import { appWindow } from "@tauri-apps/api/window";
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode, useMemo, useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
+import NicknameAutocomplete from "../../components/NicknameAutocomplete";
 import { images } from "../../constants/images";
-import { useRecentNicknames } from "../../hooks/useRecentNicknames";
+import { summarizeServers } from "../../utils/serverDisplay";
 import { useAddThirdPartyServerModal } from "../../states/addThirdPartyServerModal";
 import { useAppState } from "../../states/app";
 import {
@@ -16,6 +17,7 @@ import { usePersistentServers } from "../../states/servers";
 import { useSettings } from "../../states/settings";
 import { useSettingsModal } from "../../states/settingsModal";
 import { useTheme } from "../../states/theme";
+import { useModalPresence } from "../../hooks/useModalPresence";
 import {
   exportFavoriteListFile,
   importFavoriteListFile,
@@ -34,7 +36,6 @@ import {
   LegacyField,
   LegacyIcon,
   LegacyLink,
-  LegacyNickname,
   LegacyText,
   LegacyTextInput,
   legacyInput,
@@ -67,9 +68,8 @@ export default function LegacyBrowser({
     useGenericTempState();
   const { legacySideLists: sideLists, showLegacySideLists: showSideLists } =
     useGenericPersistentState();
-  const { nickName, recentNicknames, setNickName } = useSettings();
-  const { dropdownOpen, openDropdown, closeDropdown, selectNickname } =
-    useRecentNicknames(setNickName);
+  const { nickName, recentNicknames, setNickName, removeRecentNickname } =
+    useSettings();
   const {
     favorites,
     removeFromFavorites,
@@ -80,6 +80,11 @@ export default function LegacyBrowser({
   const { nativeAppVersion, version } = useAppState();
   const { themePreference, cycleTheme } = useTheme();
   const [dialog, setDialog] = useState<"search" | "about" | null>(null);
+  const { mounted: dialogMounted, closing: dialogClosing } = useModalPresence(
+    dialog !== null
+  );
+  const lastDialog = useRef<"search" | "about">("search");
+  if (dialog) lastDialog.current = dialog;
   const [inspector, setInspector] = useState(true);
   const [status, setStatus] = useState(true);
   const [width, setWidth] = useState(0.3);
@@ -90,25 +95,7 @@ export default function LegacyBrowser({
       (row) => getServerEndpoint(row) === getServerEndpoint(selected)
     );
   const summary = useMemo(() => {
-    const seen = new Set<string>();
-    let players = 0;
-    let slots = 0;
-    for (const row of rows) {
-      const endpoint = getServerEndpoint(row);
-      if (seen.has(endpoint)) continue;
-      seen.add(endpoint);
-      if (Number.isFinite(row.playerCount) && row.playerCount > 0)
-        players += row.playerCount;
-      if (Number.isFinite(row.maxPlayers) && row.maxPlayers > 0)
-        slots += row.maxPlayers;
-    }
-    const format = new Intl.NumberFormat(i18n.resolvedLanguage ?? "en");
-    return {
-      count: seen.size,
-      servers: format.format(seen.size),
-      players: format.format(players),
-      slots: format.format(slots),
-    };
+    return summarizeServers(rows, i18n.resolvedLanguage ?? "en");
   }, [rows, i18n.resolvedLanguage]);
 
   function openSelected() {
@@ -288,21 +275,15 @@ export default function LegacyBrowser({
     },
   ];
 
-  const suggestions = dropdownOpen ? recentNicknames : [];
-
   return (
     <View role="main" style={styles.browser}>
       <View style={[styles.bar, styles.navigation]}>
         <MenuBar menus={menus} />
       </View>
       <View
-        style={[
-          styles.bar,
-          styles.toolbar,
-          suggestions.length > 0 && styles.toolbarOpen,
-        ]}
-        accessibilityRole="toolbar"
-        accessibilityLabel={t("legacy_server_actions")}
+        style={[styles.bar, styles.toolbar]}
+        role="toolbar"
+        aria-label={t("legacy_server_actions")}
       >
         {[
           connect,
@@ -330,9 +311,7 @@ export default function LegacyBrowser({
               hoverStyle={toolbarHover}
               onClick={command.run}
             >
-              {divider && (
-                <View pointerEvents="none" style={styles.toolbarDivider} />
-              )}
+              {divider && <View style={styles.toolbarDivider} />}
               <CommandIcon command={command} />
             </LegacyButton>
           );
@@ -341,15 +320,15 @@ export default function LegacyBrowser({
           <label htmlFor="legacy-nickname" style={{ color: color.quiet }}>
             {t("nickname")}
           </label>
-          <LegacyNickname
+          <NicknameAutocomplete
+            inline
             id="legacy-nickname"
             value={nickName}
             onChange={setNickName}
-            onFocus={openDropdown}
-            onBlur={closeDropdown}
-            suggestions={suggestions}
-            onSelect={selectNickname}
-            inputStyle={{
+            suggestions={recentNicknames}
+            onRemove={removeRecentNickname}
+            ariaLabel={t("nickname")}
+            style={{
               width: Math.min(158, Math.max(70, windowWidth * 0.16)),
               height: 22,
               minHeight: 0,
@@ -378,7 +357,7 @@ export default function LegacyBrowser({
           open.mp
         </LegacyButton>
       </View>
-      <View nativeID="legacy-workspace" style={styles.workspace}>
+      <View id="legacy-workspace" style={styles.workspace}>
         {children}
         {sideLists && (
           <>
@@ -392,7 +371,7 @@ export default function LegacyBrowser({
               onChange={setWidth}
             />
             <View
-              nativeID="legacy-sidebar"
+              id="legacy-sidebar"
               role="complementary"
               style={[
                 styles.sidebar,
@@ -414,7 +393,7 @@ export default function LegacyBrowser({
       {inspector && <Inspector server={selected} />}
       <View
         role="navigation"
-        accessibilityLabel={t("legacy_servers")}
+        aria-label={t("legacy_servers")}
         style={styles.tabs}
       >
         {tabs.map(({ value, label }) => {
@@ -442,12 +421,15 @@ export default function LegacyBrowser({
           </LegacyText>
         </View>
       )}
-      {dialog && (
+      {dialogMounted && (
         <Dialog
-          title={t(dialog === "search" ? "legacy_find" : "legacy_about")}
+          title={t(
+            lastDialog.current === "search" ? "legacy_find" : "legacy_about"
+          )}
           onClose={() => setDialog(null)}
+          closing={dialogClosing}
         >
-          {dialog === "search" ? (
+          {lastDialog.current === "search" ? (
             <>
               <LegacyField label={t("search_for_server_hostname_mode")}>
                 <LegacyTextInput
@@ -567,7 +549,6 @@ const styles = StyleSheet.create({
     minHeight: 27,
   },
   toolbar: webStyle({ minHeight: 32, overflowX: "auto" }),
-  toolbarOpen: { overflow: "visible", zIndex: 4 },
   toolbarDivider: {
     position: "absolute",
     top: 0,
@@ -575,6 +556,7 @@ const styles = StyleSheet.create({
     start: -5,
     width: 1,
     backgroundColor: color.edge,
+    pointerEvents: "none",
   },
   nickname: {
     flexDirection: "row",

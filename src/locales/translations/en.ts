@@ -62,6 +62,7 @@ export default {
   partners: "Partners",
   recently_joined: "Recently Joined",
   nickname: "Nickname",
+  remove_recent_nickname: "Remove {{nickname}} from history",
   settings: "Settings",
   minimize: "Minimize",
   maximize: "Maximize",
@@ -113,8 +114,7 @@ export default {
   settings_import_samp_favorite_list: "Import favorite list from SA-MP data",
   settings_reset_application_data:
     "Reset application data (clears settings and lists)",
-  settings_reset_application_data_confirmation_title:
-    "Reset application data?",
+  settings_reset_application_data_confirmation_title: "Reset application data?",
   settings_reset_application_data_confirmation_description:
     "All launcher settings and server lists will be cleared. This action cannot be undone.",
   reset: "Reset",

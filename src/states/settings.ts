@@ -16,6 +16,7 @@ interface SettingsPersistentState {
   recentNicknames: string[];
   setNickName: (name: string) => void;
   addRecentNickname: (name: string) => void;
+  removeRecentNickname: (name: string) => void;
   setGTASAPath: (path: string) => void;
   setCustomGameExe: (fileName: string) => void;
   setSampVersion: (version: SAMPDLLVersions) => void;
@@ -50,6 +51,19 @@ const useSettings = create<SettingsPersistentState>()(
             recentNicknames: [trimmed, ...rest].slice(0, MAX_RECENT_NICKNAMES),
           };
         }),
+      removeRecentNickname: (name) =>
+        set((state) => {
+          const normalized = name.trim().toLowerCase();
+          if (!normalized) return state;
+          const recentNicknames = state.recentNicknames.filter(
+            (nickname) => nickname.toLowerCase() !== normalized
+          );
+          if (recentNicknames.length === state.recentNicknames.length) {
+            return state;
+          }
+          emitWithDelay("removeRecentNickname", name);
+          return { recentNicknames };
+        }),
       setGTASAPath: (path) => set({ gtasaPath: path }),
       setCustomGameExe: (fileName) => set({ customGameExe: fileName }),
       setSampVersion: (version) => set({ sampVersion: version }),
@@ -61,7 +75,7 @@ const useSettings = create<SettingsPersistentState>()(
   )
 );
 
-["setNickName", "setRecentNickname"].forEach((event) =>
+["setNickName", "setRecentNickname", "removeRecentNickname"].forEach((event) =>
   listen(event, (ev) => {
     if (ev.windowLabel !== appWindow.label) {
       useSettings.persist.rehydrate();
