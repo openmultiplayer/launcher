@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import Icon from "../../../components/Icon";
 import Text from "../../../components/Text";
+import WebPressable from "../../../components/WebPressable";
 import {
   defaultAppearance,
   defaultSize,
@@ -108,11 +109,17 @@ function InfoTable({
           renderItem={({ item: [name, value], index }) => {
             const selected = index === selectedIndex;
             return (
-              <Pressable
+              <WebPressable
                 id={`info-${pane}-row-${index}`}
                 aria-selected={selected}
+                tabIndex={
+                  selected || (selectedIndex < 0 && index === 0) ? 0 : -1
+                }
                 onPress={() => selectSideItem(pane, index)}
-                onFocus={() => setActivePane(pane)}
+                onFocus={() => {
+                  setActivePane(pane);
+                  if (!selected) selectSideItem(pane, index);
+                }}
                 style={({
                   hovered,
                 }: {
@@ -144,7 +151,7 @@ function InfoTable({
                     {value}
                   </Text>
                 </div>
-              </Pressable>
+              </WebPressable>
             );
           }}
         />

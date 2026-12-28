@@ -1,8 +1,9 @@
 import { t } from "i18next";
 import { memo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Icon from "../../../components/Icon";
 import Text from "../../../components/Text";
+import WebPressable from "../../../components/WebPressable";
 import { images } from "../../../constants/images";
 import { useDraggableItem } from "../../../hooks/draggable";
 import { useContextMenu } from "../../../states/contextMenu";
@@ -39,13 +40,20 @@ import {
 interface IProps {
   server: Server;
   index: number;
-  onSelect?: (server: Server) => void;
+  onSelect?: (server: Server, delayQuery?: boolean) => void;
+  tabbable?: boolean;
   isDraggable?: boolean;
   isBeingDragged?: boolean;
 }
 
 const ServerItem = memo((props: IProps) => {
-  const { server, index, isDraggable = false, isBeingDragged = false } = props;
+  const {
+    server,
+    index,
+    tabbable = false,
+    isDraggable = false,
+    isBeingDragged = false,
+  } = props;
   const { theme, themeType, isLegacy } = useTheme();
   const lastPressTime = useRef(0);
   const [hovered, setHovered] = useState(false);
@@ -76,6 +84,11 @@ const ServerItem = memo((props: IProps) => {
       lastPressTime.current = Date.now();
       props.onSelect?.(server);
     }
+  };
+
+  const handleFocus = () => {
+    useServerInfoSelection.getState().setActivePane("servers");
+    if (!selected) props.onSelect?.(server, true);
   };
 
   const ui = defaultAppearance[themeType];
@@ -121,16 +134,14 @@ const ServerItem = memo((props: IProps) => {
         {...(isDraggable ? listeners : {})}
         role="row"
         aria-selected={selected}
-        tabIndex={isDraggable ? 0 : -1}
+        tabIndex={tabbable ? 0 : -1}
         dataSet={{
           legacyServerRow: "",
           legacySelected: String(selected),
           rowIndex: String(index),
           dragging: String(isDragging || isBeingDragged),
         }}
-        onFocus={() =>
-          useServerInfoSelection.getState().setActivePane("servers")
-        }
+        onFocus={handleFocus}
         style={[
           legacyGridRow,
           webStyle(style ?? {}),
@@ -227,12 +238,14 @@ const ServerItem = memo((props: IProps) => {
       }}
       {...(isDraggable ? listeners : {})}
       {...(isDraggable ? attributes : {})}
-      onFocus={() => useServerInfoSelection.getState().setActivePane("servers")}
+      tabIndex={isDraggable ? (tabbable ? 0 : -1) : undefined}
+      onFocus={handleFocus}
     >
-      <Pressable
+      <WebPressable
         key={"server-item-" + index}
         id={`server-row-${index}`}
         aria-selected={selected}
+        tabIndex={isDraggable ? -1 : tabbable ? 0 : -1}
         style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
           tableStyles.row,
           styles.serverRow,
@@ -307,7 +320,7 @@ const ServerItem = memo((props: IProps) => {
             </Text>
           </Text>
         </View>
-      </Pressable>
+      </WebPressable>
     </div>
   );
 });

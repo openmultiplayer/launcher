@@ -14,7 +14,6 @@ import {
   TextInput,
   View,
   type TextStyle,
-  type ViewStyle,
 } from "react-native";
 import Dialog from "../Legacy/Dialog";
 import {
@@ -506,24 +505,6 @@ const JoinServerPrompt = () => {
             />
           </View>
 
-          <HoverPressable
-            style={[
-              defaultDialogStyles.button,
-              styles.connectAction,
-              {
-                backgroundColor: theme.primary,
-                opacity: selectedVersion ? 1 : 0.6,
-              },
-            ]}
-            hoverStyle={tintHover}
-            onPress={handleConnect}
-            disabled={!selectedVersion}
-          >
-            <Text semibold color="#FFFFFF" size={2}>
-              {t("connect")}
-            </Text>
-          </HoverPressable>
-
           <View style={[styles.field, styles.versionSection]}>
             <Text semibold color={theme.textPrimary} size={2}>
               {t("samp_version")}
@@ -542,6 +523,23 @@ const JoinServerPrompt = () => {
             />
             {IN_GAME && <FeatureDisabledOverlay style={styles.overlay} />}
           </View>
+
+          <HoverPressable
+            style={[
+              defaultDialogStyles.button,
+              {
+                backgroundColor: theme.primary,
+                opacity: selectedVersion ? 1 : 0.6,
+              },
+            ]}
+            hoverStyle={tintHover}
+            onPress={handleConnect}
+            disabled={!selectedVersion}
+          >
+            <Text semibold color="#FFFFFF" size={2}>
+              {t("connect")}
+            </Text>
+          </HoverPressable>
         </View>
 
         <HoverPressable
@@ -596,7 +594,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   field: { gap: 5 },
-  connectAction: { order: 1 } as ViewStyle,
   versionSection: { zIndex: 90 },
   versionDropdown: { height: 34, width: "100%" },
   overlay: { zIndex: 101 },

@@ -33,6 +33,7 @@ const keyboardSensorOptions = {
 function BrowserList({
   rows,
   select,
+  selectedIndex,
   canReorder,
   scrollAnchor,
 }: Browser & {
@@ -81,6 +82,9 @@ function BrowserList({
               key={ids[index]}
               server={item}
               index={index}
+              tabbable={
+                selectedIndex === index || (selectedIndex < 0 && index === 0)
+              }
               isDraggable={canReorder}
               onSelect={select}
             />
@@ -96,6 +100,7 @@ export default memo(
   (previous, next) =>
     previous.rows === next.rows &&
     previous.select === next.select &&
+    previous.selectedIndex === next.selectedIndex &&
     previous.canReorder === next.canReorder &&
     previous.scrollAnchor === next.scrollAnchor
 );

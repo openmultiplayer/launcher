@@ -1,17 +1,12 @@
-import {
-  Pressable,
-  StyleSheet,
-  type PressableProps,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import { defaultAppearance } from "../constants/defaultAppearance";
 import { webStyle } from "../containers/Legacy/styles";
 import { useTheme } from "../states/theme";
+import WebPressable, { type WebPressableProps } from "./WebPressable";
 
 export const tintHover = webStyle({ filter: "brightness(1.08)" });
 
-interface HoverPressableProps extends Omit<PressableProps, "style"> {
+interface HoverPressableProps extends Omit<WebPressableProps, "style"> {
   style?: StyleProp<ViewStyle>;
   hoverStyle?: StyleProp<ViewStyle>;
   pressedStyle?: StyleProp<ViewStyle>;
@@ -31,7 +26,7 @@ export default function HoverPressable({
     hoverStyle ?? (!isLegacy ? { backgroundColor: ui.hover } : undefined);
 
   return (
-    <Pressable
+    <WebPressable
       role={role}
       {...props}
       disabled={disabled}

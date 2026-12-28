@@ -223,7 +223,7 @@ function LegacyGrid({ children }: { children: ReactNode }) {
         role="grid"
         style={[legacyGridStyles.grid, gridStyle]}
         aria-label={t("legacy_servers")}
-        tabIndex={0}
+        tabIndex={-1}
       >
         <LegacyHeader resize={resize} />
         {children}

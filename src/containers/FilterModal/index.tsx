@@ -1,17 +1,12 @@
 import { t } from "i18next";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from "react-native";
+import { ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
 import CheckBox from "../../components/CheckBox";
 import HoverPressable from "../../components/HoverPressable";
 import ModalBackdrop from "../../components/ModalBackdrop";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import Text from "../../components/Text";
 import { defaultAppearance } from "../../constants/defaultAppearance";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useGenericTempState } from "../../states/genericStates";
 import { useTheme } from "../../states/theme";
 import { languageFilters } from "../../utils/helpers";
@@ -23,6 +18,7 @@ const FiltersModal = ({ closing }: { closing?: boolean }) => {
   const ui = defaultAppearance[themeType];
   const { showFilterMenu, searchData, setSearchData, clearFilters } =
     useGenericTempState();
+  const dialogFocus = useDialogFocus(() => showFilterMenu(false));
   const { ompOnly, nonEmpty, unpassworded, notFull, languages } = searchData;
 
   return (
@@ -31,11 +27,18 @@ const FiltersModal = ({ closing }: { closing?: boolean }) => {
       style={styles.overlay}
     >
       <ModalBackdrop />
-      <Pressable
+      <LegacyView
         style={styles.backdrop}
-        onPress={() => showFilterMenu(false)}
+        tabIndex={-1}
+        aria-hidden
+        onClick={() => showFilterMenu(false)}
       />
       <LegacyView
+        {...dialogFocus}
+        role="dialog"
+        aria-modal={true}
+        aria-label={t("filters")}
+        tabIndex={-1}
         dataSet={{ modalPanel: "menu" }}
         style={[
           defaultDialogStyles.panel,

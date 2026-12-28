@@ -21,8 +21,9 @@ import Languages from "./Tab/Languages";
 import Themes from "./Tab/Themes";
 import Dialog from "../Legacy/Dialog";
 import { LegacyButton } from "../Legacy/Controls";
-import { legacyColor as color } from "../Legacy/styles";
+import { LegacyView, legacyColor as color } from "../Legacy/styles";
 import i18n from "../../locales";
+import { handleTabListKeyDown } from "../../utils/tabKeyboard";
 
 const SettingsModal = () => {
   const { nativeAppVersion, version } = useAppState();
@@ -112,13 +113,27 @@ const SettingsModal = () => {
         wide
         closing={closing}
       >
-        <View style={legacySettings.tabs} aria-label={t("settings")}>
+        <LegacyView
+          role="tablist"
+          style={legacySettings.tabs}
+          aria-label={t("settings")}
+          onKeyDown={(event) =>
+            handleTabListKeyDown(
+              event,
+              tabs.map(({ type }) => type),
+              selectedTab,
+              handleTabChange
+            )
+          }
+        >
           {tabs.map(({ type, label }) => {
             const selected = selectedTab === type;
             return (
               <LegacyButton
                 key={type}
-                aria-pressed={selected}
+                role="tab"
+                aria-selected={selected}
+                tabIndex={0}
                 data-legacy-selected={selected}
                 style={{
                   padding: "5px 8px",
@@ -133,7 +148,7 @@ const SettingsModal = () => {
               </LegacyButton>
             );
           })}
-        </View>
+        </LegacyView>
         <View style={legacySettings.content}>{tabComponents[selectedTab]}</View>
         {footer}
       </Dialog>

@@ -53,6 +53,7 @@ export const LegacyMenuItem = forwardRef<
     <LegacyButton
       ref={ref}
       disabled={command.disabled}
+      tabIndex={-1}
       role={command.checked === undefined ? "menuitem" : "menuitemcheckbox"}
       aria-checked={command.checked}
       style={{
@@ -86,6 +87,7 @@ export default function MenuBar({
   menus: { label: string; commands: Command[] }[];
 }) {
   const [active, setActive] = useState(-1);
+  const [tabStop, setTabStop] = useState(0);
   const bar = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const roots = useRef<(HTMLButtonElement | null)[]>([]);
@@ -164,7 +166,10 @@ export default function MenuBar({
           (event.key === "ArrowRight" ? 1 : -1)) %
         menus.length;
       if (active < 0) roots.current[next]?.focus();
-      else setActive(next);
+      else {
+        setTabStop(next);
+        setActive(next);
+      }
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (active < 0) setActive(current);
       else {
@@ -186,6 +191,7 @@ export default function MenuBar({
 
   return (
     <LegacyView
+      role="menubar"
       style={styles.bar}
       ref={bar}
       onKeyDown={handleKey}
@@ -196,8 +202,11 @@ export default function MenuBar({
       {menus.map(({ label, commands }, index) => (
         <View key={label}>
           <LegacyButton
+            role="menuitem"
             aria-haspopup="menu"
             aria-expanded={index === active}
+            tabIndex={active < 0 && index === tabStop ? 0 : -1}
+            onFocus={() => setTabStop(index)}
             style={{ ...menuButton, ...(index === active && menuHover) }}
             hoverStyle={menuHover}
             ref={(node) => {

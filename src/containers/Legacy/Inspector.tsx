@@ -25,6 +25,7 @@ import {
 } from "../../utils/serverDisplay";
 import { getServerEndpoint, Server } from "../../utils/types";
 import { validateWebUrl } from "../../utils/validation";
+import WebPressable from "../../components/WebPressable";
 import PingChart from "../PingChart";
 import {
   LegacyCheck,
@@ -298,10 +299,11 @@ function SideTable({
         {rows.map(([key, value], index) => {
           const selected = index === selectedIndex;
           return (
-            <Pressable
+            <WebPressable
               key={index}
               id={`legacy-${pane}-row-${index}`}
               role="row"
+              tabIndex={selected || (selectedIndex < 0 && index === 0) ? 0 : -1}
               style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
                 columns,
                 index % 2 === 1 && styles.sideStripe,
@@ -310,7 +312,10 @@ function SideTable({
                 webStyle({ cursor: "default", outlineStyle: "none" }),
               ]}
               onPress={() => selectSideItem(pane, index)}
-              onFocus={() => setActivePane(pane)}
+              onFocus={() => {
+                setActivePane(pane);
+                if (!selected) selectSideItem(pane, index);
+              }}
             >
               <LegacyTooltip title={key}>
                 <LegacyText
@@ -334,7 +339,7 @@ function SideTable({
                   {value}
                 </LegacyText>
               </LegacyTooltip>
-            </Pressable>
+            </WebPressable>
           );
         })}
       </ScrollView>

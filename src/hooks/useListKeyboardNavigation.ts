@@ -4,6 +4,7 @@ import { useGenericTempState } from "../states/genericStates";
 import { useJoinServerPrompt } from "../states/joinServerPrompt";
 import {
   ListPane,
+  SideListPane,
   useServerInfoSelection,
 } from "../states/serverInfoSelection";
 
@@ -20,12 +21,10 @@ const LEGACY_SERVER_ROW_HEIGHT = 19;
 const INFO_ROW_HEIGHT = 25;
 const OPEN_OVERLAY_SELECTOR =
   '[aria-modal="true"], [role="dialog"], [role="menu"]';
-const SIDE_ROW_SELECTOR = [
-  '[id^="info-players-row-"]',
-  '[id^="info-rules-row-"]',
-  '[id^="legacy-players-row-"]',
-  '[id^="legacy-rules-row-"]',
-].join(", ");
+const SIDE_ROW_SELECTORS: Record<SideListPane, string> = {
+  players: '[id^="info-players-row-"], [id^="legacy-players-row-"]',
+  rules: '[id^="info-rules-row-"], [id^="legacy-rules-row-"]',
+};
 
 const SCROLL_ROOTS: Record<ListPane, string[]> = {
   servers: ["main-container", "legacy-grid-scroll"],
@@ -60,8 +59,15 @@ function getServerRowIndex(target: EventTarget | null): number | null {
   return Number.isInteger(index) && index >= 0 ? index : null;
 }
 
+function getSideListPane(target: EventTarget | null): SideListPane | null {
+  if (!(target instanceof Element)) return null;
+  if (target.closest(SIDE_ROW_SELECTORS.players)) return "players";
+  if (target.closest(SIDE_ROW_SELECTORS.rules)) return "rules";
+  return null;
+}
+
 function isSideListFocus(target: EventTarget | null): boolean {
-  return target instanceof Element && !!target.closest(SIDE_ROW_SELECTOR);
+  return getSideListPane(target) !== null;
 }
 
 function hasOpenOverlay(): boolean {
@@ -83,6 +89,15 @@ function focusRowAtIndex(index: number): boolean {
   return (
     document.activeElement === target || row.contains(document.activeElement)
   );
+}
+
+function focusSideRow(pane: SideListPane, index: number): boolean {
+  const row =
+    document.getElementById(`info-${pane}-row-${index}`) ??
+    document.getElementById(`legacy-${pane}-row-${index}`);
+  if (!row) return false;
+  row.focus({ preventScroll: true });
+  return document.activeElement === row || row.contains(document.activeElement);
 }
 
 function getScrollNode(pane: ListPane): HTMLElement | null {
@@ -211,12 +226,20 @@ export function useListKeyboardNavigation(browser: Browser) {
       }
     };
 
-    const focusSelectedRow = (index: number, remainingFrames = 20) => {
+    const focusSelectedRow = (
+      pane: ListPane,
+      index: number,
+      remainingFrames = 20
+    ) => {
       stopRowFocus();
       const attempt = () => {
         focusFrame = null;
         if (hasOpenOverlay()) return;
-        if (focusRowAtIndex(index)) return;
+        const focused =
+          pane === "servers"
+            ? focusRowAtIndex(index)
+            : focusSideRow(pane, index);
+        if (focused) return;
         if (remainingFrames <= 0) return;
         remainingFrames--;
         focusFrame = requestAnimationFrame(attempt);
@@ -285,17 +308,28 @@ export function useListKeyboardNavigation(browser: Browser) {
       if (hasOpenOverlay()) return;
 
       const currentNavigation = navigation.current;
+      const sidePane = getSideListPane(target);
+      const pageHasFocus =
+        target === document.body || target === document.documentElement;
+      const pane: ListPane | null =
+        sidePane ??
+        (isServerListFocus(target)
+          ? "servers"
+          : pageHasFocus
+            ? currentNavigation.activePane
+            : null);
+      if (!pane) return;
+
       const count =
-        currentNavigation.activePane === "servers"
+        pane === "servers"
           ? currentNavigation.rows.length
-          : currentNavigation.activePane === "players"
+          : pane === "players"
             ? (currentNavigation.selected?.players.length ?? 0)
             : Object.keys(currentNavigation.selected?.rules ?? {}).length;
       const current =
-        currentNavigation.activePane === "servers"
+        pane === "servers"
           ? currentNavigation.selectedIndex
-          : currentNavigation.sideSelection?.pane ===
-              currentNavigation.activePane
+          : currentNavigation.sideSelection?.pane === pane
             ? currentNavigation.sideSelection.index
             : -1;
       if (count === 0) return;
@@ -317,16 +351,11 @@ export function useListKeyboardNavigation(browser: Browser) {
         case "PageDown":
           next = Math.min(
             count - 1,
-            Math.max(0, current) +
-              getPageStep(currentNavigation.activePane, count)
+            Math.max(0, current) + getPageStep(pane, count)
           );
           break;
         case "PageUp":
-          next = Math.max(
-            0,
-            Math.max(0, current) -
-              getPageStep(currentNavigation.activePane, count)
-          );
+          next = Math.max(0, Math.max(0, current) - getPageStep(pane, count));
           break;
       }
       event.preventDefault();
@@ -337,7 +366,7 @@ export function useListKeyboardNavigation(browser: Browser) {
             ? "end"
             : "nearest";
 
-      if (currentNavigation.activePane === "servers") {
+      if (pane === "servers") {
         keyboardSelection = true;
         if (next !== current) {
           currentNavigation.selectedIndex = next;
@@ -345,20 +374,20 @@ export function useListKeyboardNavigation(browser: Browser) {
           currentNavigation.select(currentNavigation.rows[next], true);
           revealIndex("servers", next, alignment);
         }
-        focusSelectedRow(next);
+        focusSelectedRow("servers", next);
         return;
       }
 
       keyboardSelection = false;
-      if (next === current) return;
-      currentNavigation.sideSelection = {
-        pane: currentNavigation.activePane,
-        index: next,
-      };
-      useServerInfoSelection
-        .getState()
-        .selectSideItem(currentNavigation.activePane, next);
-      revealIndex(currentNavigation.activePane, next, alignment);
+      if (next !== current) {
+        currentNavigation.sideSelection = {
+          pane,
+          index: next,
+        };
+        useServerInfoSelection.getState().selectSideItem(pane, next);
+        revealIndex(pane, next, alignment);
+      }
+      focusSelectedRow(pane, next);
     };
     const onPointerDown = (event: PointerEvent) => {
       stopRowFocus();
