@@ -39,7 +39,7 @@ export default function Themes() {
       <View
         style={styles.layouts}
         role="radiogroup"
-        accessibilityLabel={t("theme_layout")}
+        aria-label={t("theme_layout")}
       >
         {layouts.map(({ id, label }) => {
           const selected = layout === id;
@@ -99,7 +99,7 @@ export default function Themes() {
           !isLegacy && { backgroundColor: ui.inputFill },
         ]}
         role="radiogroup"
-        accessibilityLabel={t("theme_color_mode")}
+        aria-label={t("theme_color_mode")}
       >
         {modes.map((mode) => (
           <label

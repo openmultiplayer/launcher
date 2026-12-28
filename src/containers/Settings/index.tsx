@@ -1,6 +1,6 @@
 import { shell } from "@tauri-apps/api";
 import { t } from "i18next";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import Icon from "../../components/Icon";
 import HoverPressable from "../../components/HoverPressable";
@@ -12,7 +12,7 @@ import Text from "../../components/Text";
 import { images } from "../../constants/images";
 import { useAppState } from "../../states/app";
 import { useGenericPersistentState } from "../../states/genericStates";
-import { useSettingsModal } from "../../states/settingsModal";
+import { useSettingsModal, type SettingsTab } from "../../states/settingsModal";
 import { useTheme } from "../../states/theme";
 import { useModalPresence } from "../../hooks/useModalPresence";
 import Advanced from "./Tab/Advanced";
@@ -24,18 +24,15 @@ import { LegacyButton } from "../Legacy/Controls";
 import { legacyColor as color } from "../Legacy/styles";
 import i18n from "../../locales";
 
-type TabType = "general" | "languages" | "themes" | "advanced";
-
 const SettingsModal = () => {
   const { nativeAppVersion, version } = useAppState();
   const { theme, isLegacy, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
-  const { hide, visible } = useSettingsModal();
+  const { hide, visible, tab: selectedTab, setTab } = useSettingsModal();
   const { mounted, closing } = useModalPresence(visible);
-  const [selectedTab, setSelectedTab] = useState<TabType>("general");
   const { language } = useGenericPersistentState();
 
-  const tabs = useMemo(
+  const tabs = useMemo<{ label: string; type: SettingsTab }[]>(
     () => [
       { label: t("settings_general_tab_title"), type: "general" },
       { label: t("settings_lang_tab_title"), type: "languages" },
@@ -55,9 +52,12 @@ const SettingsModal = () => {
     []
   );
 
-  const handleTabChange = useCallback((type: TabType) => {
-    setSelectedTab(type);
-  }, []);
+  const handleTabChange = useCallback(
+    (type: SettingsTab) => {
+      setTab(type);
+    },
+    [setTab]
+  );
 
   const handleDismiss = useCallback(() => {
     hide();
@@ -127,7 +127,7 @@ const SettingsModal = () => {
                   color: selected ? "white" : color.text,
                 }}
                 hoverStyle={{}}
-                onClick={() => handleTabChange(type as TabType)}
+                onClick={() => handleTabChange(type)}
               >
                 {label}
               </LegacyButton>
@@ -160,7 +160,7 @@ const SettingsModal = () => {
         </View>
         <TabBar
           list={tabs}
-          onChange={(type) => handleTabChange(type as TabType)}
+          onChange={(type) => handleTabChange(type as SettingsTab)}
           selected={selectedTab}
           style={[styles.tabBar, { borderBottomColor: ui.edge }]}
         />

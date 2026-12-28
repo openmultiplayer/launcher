@@ -344,7 +344,7 @@ const WindowTitleBar = memo(() => {
               marginRight={12}
               color={theme.textSecondary}
               backgroundColor={theme.itemBackgroundColor}
-              onPress={showSettings}
+              onPress={() => showSettings()}
             />
             <NativeWindowTitleBarButtons
               title={buttonTitles.minimize}

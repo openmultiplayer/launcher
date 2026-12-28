@@ -118,7 +118,7 @@ const launchGame = async (
           title: t("open_settings"),
           onPress: () => {
             showPrompt(false);
-            showSettings();
+            showSettings("general");
             hideMessageBox();
           },
         },
@@ -299,7 +299,7 @@ export const checkDirectoryValidity = async (
           title: t("open_settings"),
           onPress: () => {
             showPrompt(false);
-            showSettings();
+            showSettings("general");
             hideMessageBox();
           },
         },

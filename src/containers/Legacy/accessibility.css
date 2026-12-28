@@ -9,6 +9,10 @@
   outline-offset: -2px;
 }
 
+#legacy-grid:focus-visible {
+  outline: none;
+}
+
 @media (forced-colors: active) {
   :is(#legacy-light, #legacy-dark) [data-legacy-selected="true"] {
     forced-color-adjust: none;

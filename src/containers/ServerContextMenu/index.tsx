@@ -62,13 +62,7 @@ const ContextMenu = memo(() => {
         left: position.x,
         borderRadius: 4,
         backgroundColor: theme.secondary,
-        shadowColor: "#000",
-        shadowOffset: {
-          width: 0,
-          height: 3,
-        },
-        shadowOpacity: 0.8,
-        shadowRadius: 4.65,
+        boxShadow: "0 3px 4.65px #000000cc",
         justifyContent: "center" as const,
         overflow: "hidden" as const,
       },
@@ -243,7 +237,9 @@ const ContextMenu = memo(() => {
           <Text
             semibold
             size={1}
-            color={favBtnBgCol === theme.primary ? "#FFFFFF" : theme.textPrimary}
+            color={
+              favBtnBgCol === theme.primary ? "#FFFFFF" : theme.textPrimary
+            }
           >
             {favorited ? t("remove_from_favorites") : t("add_to_favorites")}
           </Text>
@@ -262,7 +258,9 @@ const ContextMenu = memo(() => {
           <Text
             semibold
             size={1}
-            color={cpyBtnBgCol === theme.primary ? "#FFFFFF" : theme.textPrimary}
+            color={
+              cpyBtnBgCol === theme.primary ? "#FFFFFF" : theme.textPrimary
+            }
           >
             {t("copy_server_info")}
           </Text>
