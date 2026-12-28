@@ -2,8 +2,9 @@ import { invoke } from "@tauri-apps/api";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Icon from "../../components/Icon";
+import HoverPressable, { tintHover } from "../../components/HoverPressable";
 import StaticModal from "../../components/StaticModal";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import { defaultAppearance } from "../../constants/defaultAppearance";
@@ -16,6 +17,7 @@ import { useSettings } from "../../states/settings";
 import { useTheme } from "../../states/theme";
 import { startGame } from "../../utils/game";
 import { Log } from "../../utils/logger";
+import { useModalPresence } from "../../hooks/useModalPresence";
 import { sc } from "../../utils/sizeScaler";
 import { Server } from "../../utils/types";
 import {
@@ -25,6 +27,7 @@ import {
 
 const ExternalServerHandler = () => {
   const [visible, showModal] = useState(false);
+  const { mounted, closing } = useModalPresence(visible);
   const { nickName, gtasaPath } = useSettings();
   const { theme, isLegacy, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
@@ -81,8 +84,8 @@ const ExternalServerHandler = () => {
       hostname: "No information",
       playerCount: 0,
       maxPlayers: 0,
-      gameMode: "-",
-      language: "-",
+      gameMode: "",
+      language: "",
       hasPassword: false,
       version: "-",
       usingOmp: false,
@@ -122,8 +125,8 @@ const ExternalServerHandler = () => {
       hostname: "No information",
       playerCount: 0,
       maxPlayers: 0,
-      gameMode: "-",
-      language: "-",
+      gameMode: "",
+      language: "",
       hasPassword: false,
       version: "-",
       usingOmp: false,
@@ -171,7 +174,7 @@ const ExternalServerHandler = () => {
     [theme.primary, ui.dialogSurface, ui.inputFill]
   );
 
-  if (!visible) {
+  if (!mounted) {
     return null;
   }
 
@@ -180,6 +183,7 @@ const ExternalServerHandler = () => {
       <Dialog
         title={t("add_or_play_external_server")}
         onClose={() => showModal(false)}
+        closing={closing}
       >
         <LegacyText style={{ marginVertical: 11 }}>{serverAddress}</LegacyText>
         <LegacyActions>
@@ -194,6 +198,7 @@ const ExternalServerHandler = () => {
     <StaticModal
       label={t("add_or_play_external_server")}
       onDismiss={() => showModal(false)}
+      closing={closing}
     >
       <View
         style={[
@@ -216,25 +221,27 @@ const ExternalServerHandler = () => {
           {serverAddress}
         </Text>
         <View style={styles.buttonsContainer}>
-          <TouchableOpacity
+          <HoverPressable
             style={[styles.button, { backgroundColor: ui.controlFill }]}
             onPress={addServer}
           >
             <Text semibold color={theme.textPrimary} size={2}>
               {t("add")}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </HoverPressable>
+          <HoverPressable
             style={[styles.button, dynamicStyles.button]}
+            hoverStyle={tintHover}
             onPress={joinServer}
           >
             <Text semibold color={"#FFFFFF"} size={2}>
               {t("play")}
             </Text>
-          </TouchableOpacity>
+          </HoverPressable>
         </View>
 
-        <TouchableOpacity
+        <HoverPressable
+          aria-label={t("close")}
           style={[
             defaultDialogStyles.close,
             { backgroundColor: ui.controlFill },
@@ -246,7 +253,7 @@ const ExternalServerHandler = () => {
             size={sc(20)}
             color={theme.textSecondary}
           />
-        </TouchableOpacity>
+        </HoverPressable>
       </View>
     </StaticModal>
   );

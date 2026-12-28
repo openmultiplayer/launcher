@@ -1,8 +1,9 @@
 import { shell } from "@tauri-apps/api";
 import { t } from "i18next";
 import { useCallback, useMemo, useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Icon from "../../components/Icon";
+import HoverPressable from "../../components/HoverPressable";
 import StaticModal from "../../components/StaticModal";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import { defaultAppearance } from "../../constants/defaultAppearance";
@@ -13,6 +14,7 @@ import { useAppState } from "../../states/app";
 import { useGenericPersistentState } from "../../states/genericStates";
 import { useSettingsModal } from "../../states/settingsModal";
 import { useTheme } from "../../states/theme";
+import { useModalPresence } from "../../hooks/useModalPresence";
 import Advanced from "./Tab/Advanced";
 import General from "./Tab/General";
 import Languages from "./Tab/Languages";
@@ -29,6 +31,7 @@ const SettingsModal = () => {
   const { theme, isLegacy, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
   const { hide, visible } = useSettingsModal();
+  const { mounted, closing } = useModalPresence(visible);
   const [selectedTab, setSelectedTab] = useState<TabType>("general");
   const { language } = useGenericPersistentState();
 
@@ -68,7 +71,7 @@ const SettingsModal = () => {
     shell.open("https://github.com/openmultiplayer/launcher/");
   }, []);
 
-  if (!visible) {
+  if (!mounted) {
     return null;
   }
 
@@ -103,8 +106,13 @@ const SettingsModal = () => {
 
   if (isLegacy)
     return (
-      <Dialog title={t("settings")} onClose={handleDismiss} wide>
-        <View style={legacySettings.tabs} accessibilityLabel={t("settings")}>
+      <Dialog
+        title={t("settings")}
+        onClose={handleDismiss}
+        wide
+        closing={closing}
+      >
+        <View style={legacySettings.tabs} aria-label={t("settings")}>
           {tabs.map(({ type, label }) => {
             const selected = selectedTab === type;
             return (
@@ -136,6 +144,7 @@ const SettingsModal = () => {
       onDismiss={handleDismiss}
       key={"settings-" + language}
       label={t("settings")}
+      closing={closing}
     >
       <View
         style={[
@@ -157,8 +166,8 @@ const SettingsModal = () => {
         />
         {tabComponents[selectedTab]}
         {footer}
-        <TouchableOpacity
-          accessibilityLabel={t("close")}
+        <HoverPressable
+          aria-label={t("close")}
           style={[
             defaultDialogStyles.close,
             { backgroundColor: ui.controlFill },
@@ -171,7 +180,7 @@ const SettingsModal = () => {
             size={16}
             color={theme.textPrimary}
           />
-        </TouchableOpacity>
+        </HoverPressable>
       </View>
     </StaticModal>
   );

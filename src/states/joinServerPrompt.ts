@@ -11,8 +11,7 @@ interface JoinServerPromptState {
 const useJoinServerPrompt = create<JoinServerPromptState>()((set) => ({
   visible: false,
   server: undefined,
-  showPrompt: (show) =>
-    set(() => ({ visible: show, ...(show ? {} : { server: undefined }) })),
+  showPrompt: (show) => set(() => ({ visible: show })),
   setServer: (server) => set(() => ({ server })),
 }));
 

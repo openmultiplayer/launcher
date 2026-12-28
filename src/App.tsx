@@ -35,7 +35,8 @@ import PerformanceMonitor from "./utils/performance";
 import { PING_TIMEOUT_VALUE } from "./utils/query";
 import { defaultAppearance, defaultSize } from "./constants/defaultAppearance";
 import "./containers/Legacy/accessibility.css";
-import { legacyThemeStyle } from "./containers/Legacy/styles";
+import "./components/modalMotion.css";
+import { legacyThemeStyle, webStyle } from "./containers/Legacy/styles";
 
 const LOADING_WINDOW_SIZE = new LogicalSize(250, 300);
 const DEFAULT_WINDOW_SIZE = new LogicalSize(1000, 700);
@@ -287,18 +288,12 @@ const styles = StyleSheet.create({
     // @ts-ignore
     width: "100vw",
   },
-  appView: {
+  appView: webStyle({
     height: "100%",
     width: "100%",
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.6,
-    shadowRadius: 4.65,
-  },
+    boxShadow: "0 0 4.65px #0009",
+  }),
   legacyBody: { paddingHorizontal: 0, paddingBottom: 0 },
   appBody: {
     flex: 1,

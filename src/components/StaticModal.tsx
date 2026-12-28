@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import { StyleSheet, type ViewStyle } from "react-native";
+import { LegacyView } from "../containers/Legacy/styles";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import ModalBackdrop from "./ModalBackdrop";
 
@@ -6,34 +7,37 @@ interface IProps {
   onDismiss: () => void;
   children: React.ReactNode;
   label: string;
+  closing?: boolean;
 }
 
-const StaticModal = ({ onDismiss, label, children }: IProps) => {
+const StaticModal = ({ onDismiss, label, children, closing }: IProps) => {
   const dialogFocus = useDialogFocus(onDismiss);
 
   return (
     <div
       {...dialogFocus}
+      data-modal-state={closing ? "closed" : "open"}
       role="dialog"
       aria-modal="true"
       aria-label={label}
       tabIndex={-1}
       style={{
-        position: "absolute",
+        position: "fixed",
         inset: 0,
         zIndex: 61,
         outlineStyle: "none",
       }}
     >
       <ModalBackdrop />
-      <Pressable
+      <LegacyView
         style={styles.dismissLayer}
-        focusable={false}
-        onPress={onDismiss}
+        tabIndex={-1}
+        aria-hidden
+        onClick={onDismiss}
       />
-      <View style={styles.center} pointerEvents="box-none">
+      <LegacyView style={styles.center} dataSet={{ modalPanel: "dialog" }}>
         {children}
-      </View>
+      </LegacyView>
     </div>
   );
 };
@@ -52,6 +56,7 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: "center",
     justifyContent: "center",
+    pointerEvents: "box-none",
   },
 });
 

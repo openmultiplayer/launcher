@@ -1,0 +1,79 @@
+[data-modal-state] [data-modal-backdrop] {
+  will-change: opacity;
+}
+
+[data-modal-state="open"] [data-modal-backdrop] {
+  animation: modal-backdrop-in 140ms ease-out both;
+}
+
+[data-modal-state="closed"] [data-modal-backdrop] {
+  animation: modal-backdrop-out 100ms ease-in both;
+}
+
+[data-modal-state] [data-modal-panel] {
+  will-change: opacity, transform;
+}
+
+[data-modal-panel="menu"] {
+  transform-origin: top left;
+}
+
+[data-modal-state="closed"] {
+  pointer-events: none;
+}
+
+[data-modal-state="open"] [data-modal-panel] {
+  animation: modal-panel-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+[data-modal-state="closed"] [data-modal-panel] {
+  animation: modal-panel-out 120ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modal-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.992);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-modal-state] [data-modal-backdrop],
+  [data-modal-state] [data-modal-panel] {
+    animation-duration: 1ms !important;
+  }
+}

@@ -1,7 +1,8 @@
 import { invoke, shell } from "@tauri-apps/api";
 import { open } from "@tauri-apps/api/dialog";
 import { t } from "i18next";
-import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
+import HoverPressable from "../../../components/HoverPressable";
 import Text from "../../../components/Text";
 import { defaultDialogStyles } from "../../../components/defaultDialogStyles";
 import { defaultAppearance } from "../../../constants/defaultAppearance";
@@ -85,8 +86,8 @@ const General = () => {
             hostname: "No information",
             playerCount: 0,
             maxPlayers: 0,
-            gameMode: "-",
-            language: "-",
+            gameMode: "",
+            language: "",
             hasPassword: false,
             version: "-",
             usingOmp: false,
@@ -146,7 +147,7 @@ const General = () => {
             },
           ]}
         />
-        <TouchableOpacity
+        <HoverPressable
           style={[
             isLegacy
               ? styles.browseButton
@@ -158,7 +159,7 @@ const General = () => {
           <Text semibold color={buttonInk} size={2}>
             {t("browse")}
           </Text>
-        </TouchableOpacity>
+        </HoverPressable>
       </View>
       <View
         style={
@@ -170,7 +171,7 @@ const General = () => {
         {importActions.map(({ key, run }, index) => {
           const label = t(key);
           return (
-            <TouchableOpacity
+            <HoverPressable
               key={key}
               style={[
                 isLegacy
@@ -179,7 +180,7 @@ const General = () => {
                 !isLegacy &&
                   index > 0 && { borderTopWidth: 1, borderTopColor: ui.edge },
               ]}
-              accessibilityLabel={isLegacy ? undefined : label}
+              aria-label={isLegacy ? undefined : label}
               onPress={run}
             >
               <Text
@@ -200,11 +201,11 @@ const General = () => {
                   ›
                 </Text>
               )}
-            </TouchableOpacity>
+            </HoverPressable>
           );
         })}
       </View>
-      <TouchableOpacity
+      <HoverPressable
         style={[
           isLegacy
             ? [styles.resetButton, { backgroundColor: "red" }]
@@ -212,9 +213,7 @@ const General = () => {
         ]}
         onPress={() =>
           showMessageBox({
-            title: t(
-              "settings_reset_application_data_confirmation_title"
-            ),
+            title: t("settings_reset_application_data_confirmation_title"),
             description: t(
               "settings_reset_application_data_confirmation_description"
             ),
@@ -243,7 +242,7 @@ const General = () => {
         >
           {t("settings_reset_application_data")}
         </Text>
-      </TouchableOpacity>
+      </HoverPressable>
       <View style={isLegacy ? styles.appInfoContainer : undefined}>
         {updateInfo && updateInfo.version != version && (
           <Text
@@ -287,6 +286,7 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
     marginTop: 10,
     paddingVertical: 6,
+    borderRadius: 6,
   },
   pathInputContainer: {
     flexDirection: "row",

@@ -40,7 +40,7 @@ export default function MainView() {
   if (isLegacy) return <LegacyBrowser browser={browser}>{list}</LegacyBrowser>;
 
   return (
-    <View style={styles.body}>
+    <View style={[styles.body, filterMenu && styles.filterMenuOpen]}>
       <SearchBar />
       <View style={styles.serverSection}>
         {list}
@@ -54,6 +54,7 @@ export default function MainView() {
 
 const styles = StyleSheet.create({
   body: { flex: 1, width: "100%" },
+  filterMenuOpen: { zIndex: 55 },
   serverSection: {
     flex: 1,
     minHeight: 0,

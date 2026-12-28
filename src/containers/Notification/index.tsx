@@ -2,7 +2,9 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import * as Animatable from "react-native-animatable";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
+import { webStyle } from "../Legacy/styles";
 import Text from "../../components/Text";
+import HoverPressable from "../../components/HoverPressable";
 import { defaultAppearance } from "../../constants/defaultAppearance";
 import { useNotification } from "../../states/notification";
 import { useTheme } from "../../states/theme";
@@ -117,8 +119,8 @@ const Notification = memo(() => {
     ? {
         onPress: handlePress,
         accessible: true,
-        accessibilityRole: "button" as const,
-        accessibilityLabel: `Notification: ${title}`,
+        role: "button" as const,
+        "aria-label": `Notification: ${title}`,
       }
     : {};
 
@@ -151,12 +153,12 @@ const Notification = memo(() => {
             {title}
           </Text>
           {!onPress && (
-            <Pressable
+            <HoverPressable
               onPress={handleClose}
               style={styles.closeButton}
               accessible
-              accessibilityRole="button"
-              accessibilityLabel="Close notification"
+              role="button"
+              aria-label="Close notification"
             >
               <Text
                 size={1}
@@ -164,7 +166,7 @@ const Notification = memo(() => {
               >
                 ✕
               </Text>
-            </Pressable>
+            </HoverPressable>
           )}
         </View>
         {description && (
@@ -185,21 +187,15 @@ const Notification = memo(() => {
 Notification.displayName = "Notification";
 
 const styles = StyleSheet.create({
-  container: {
+  container: webStyle({
     position: "absolute",
     bottom: 10,
     right: 6,
     width: 300,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.89,
-    shadowRadius: 6.65,
+    boxShadow: "0 0 6.65px #000000e3",
     borderRadius: 5,
-    zIndex: 60,
-  },
+    zIndex: 2000,
+  }),
   content: {
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -217,6 +213,7 @@ const styles = StyleSheet.create({
     padding: 2,
     minWidth: 16,
     alignItems: "center",
+    borderRadius: 4,
   },
   description: {
     marginTop: 4,

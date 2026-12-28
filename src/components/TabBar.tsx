@@ -1,13 +1,8 @@
 import { memo } from "react";
-import {
-  StyleProp,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from "react-native";
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { defaultAppearance, defaultSize } from "../constants/defaultAppearance";
 import { useTheme } from "../states/theme";
+import HoverPressable from "./HoverPressable";
 import Icon from "./Icon";
 import Text from "./Text";
 
@@ -34,10 +29,10 @@ const TabBar = memo<TabBarProps>(({ onChange, list, selected, style }) => {
         const active = selected === item.type;
         const ink = active ? ui.accent : theme.textSecondary;
         return (
-          <TouchableOpacity
+          <HoverPressable
             key={item.type}
             disabled={active}
-            accessibilityState={{ selected: active }}
+            aria-pressed={active}
             style={[
               styles.tab,
               {
@@ -53,7 +48,7 @@ const TabBar = memo<TabBarProps>(({ onChange, list, selected, style }) => {
             <Text semibold color={ink} style={styles.label}>
               {item.label}
             </Text>
-          </TouchableOpacity>
+          </HoverPressable>
         );
       })}
     </View>

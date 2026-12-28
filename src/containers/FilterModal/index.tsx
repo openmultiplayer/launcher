@@ -1,6 +1,13 @@
 import { t } from "i18next";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
 import CheckBox from "../../components/CheckBox";
+import HoverPressable from "../../components/HoverPressable";
 import ModalBackdrop from "../../components/ModalBackdrop";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import Text from "../../components/Text";
@@ -9,8 +16,9 @@ import { useGenericTempState } from "../../states/genericStates";
 import { useTheme } from "../../states/theme";
 import { languageFilters } from "../../utils/helpers";
 import { sc } from "../../utils/sizeScaler";
+import { LegacyView } from "../Legacy/styles";
 
-const FiltersModal = () => {
+const FiltersModal = ({ closing }: { closing?: boolean }) => {
   const { theme, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
   const { showFilterMenu, searchData, setSearchData, clearFilters } =
@@ -18,13 +26,17 @@ const FiltersModal = () => {
   const { ompOnly, nonEmpty, unpassworded, notFull, languages } = searchData;
 
   return (
-    <View style={styles.overlay}>
+    <LegacyView
+      dataSet={{ modalState: closing ? "closed" : "open" }}
+      style={styles.overlay}
+    >
       <ModalBackdrop />
       <Pressable
         style={styles.backdrop}
         onPress={() => showFilterMenu(false)}
       />
-      <View
+      <LegacyView
+        dataSet={{ modalPanel: "menu" }}
         style={[
           defaultDialogStyles.panel,
           styles.modal,
@@ -35,7 +47,7 @@ const FiltersModal = () => {
           <Text semibold size={2} color={theme.textPrimary}>
             {t("filters")}:
           </Text>
-          <Pressable
+          <HoverPressable
             style={styles.filterOption}
             onPress={() => setSearchData("ompOnly", !ompOnly)}
           >
@@ -43,8 +55,8 @@ const FiltersModal = () => {
             <Text size={2} color={theme.textPrimary}>
               {t("filter_only_omp_servers")}
             </Text>
-          </Pressable>
-          <Pressable
+          </HoverPressable>
+          <HoverPressable
             style={styles.filterOptionSecondary}
             onPress={() => setSearchData("nonEmpty", !nonEmpty)}
           >
@@ -52,8 +64,8 @@ const FiltersModal = () => {
             <Text size={2} color={theme.textPrimary}>
               {t("filter_non_empty_servers")}
             </Text>
-          </Pressable>
-          <Pressable
+          </HoverPressable>
+          <HoverPressable
             style={styles.filterOptionSecondary}
             onPress={() => setSearchData("unpassworded", !unpassworded)}
           >
@@ -61,9 +73,9 @@ const FiltersModal = () => {
             <Text size={2} color={theme.textPrimary}>
               {t("filter_unpassworded_servers")}
             </Text>
-          </Pressable>
+          </HoverPressable>
         </View>
-        <Pressable
+        <HoverPressable
           style={styles.filterOptionSecondary}
           onPress={() => setSearchData("notFull", !notFull)}
         >
@@ -71,12 +83,15 @@ const FiltersModal = () => {
           <Text size={2} color={theme.textPrimary}>
             {t("filter_not_full_servers")}
           </Text>
-        </Pressable>
-        <Pressable style={styles.filterOptionSecondary} onPress={clearFilters}>
+        </HoverPressable>
+        <HoverPressable
+          style={styles.filterOptionSecondary}
+          onPress={clearFilters}
+        >
           <Text size={2} color={theme.textPrimary}>
             {t("clear_server_filters")}
           </Text>
-        </Pressable>
+        </HoverPressable>
         <View style={styles.languageSection}>
           <Text semibold size={2} color={theme.textPrimary}>
             {t("settings_lang_tab_title")}:
@@ -88,7 +103,7 @@ const FiltersModal = () => {
               {languageFilters.map((lang, index) => {
                 const selected = languages.includes(lang.name);
                 return (
-                  <Pressable
+                  <HoverPressable
                     key={"language-selector-" + lang.name}
                     style={[
                       styles.languageOption,
@@ -113,14 +128,14 @@ const FiltersModal = () => {
                     <Text color={theme.textPrimary} size={2}>
                       {lang.name}
                     </Text>
-                  </Pressable>
+                  </HoverPressable>
                 );
               })}
             </ScrollView>
           </View>
         </View>
-      </View>
-    </View>
+      </LegacyView>
+    </LegacyView>
   );
 };
 
@@ -133,6 +148,9 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   backdrop: {
+    position: "fixed" as ViewStyle["position"],
+    top: 0,
+    left: 0,
     height: "100%",
     width: "100%",
     // @ts-ignore
@@ -152,11 +170,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginTop: sc(10),
+    marginHorizontal: sc(-5),
+    paddingHorizontal: sc(5),
+    paddingVertical: sc(2),
+    borderRadius: sc(4),
   },
   filterOptionSecondary: {
     flexDirection: "row",
     alignItems: "center",
     marginTop: sc(6),
+    marginHorizontal: sc(-5),
+    paddingHorizontal: sc(5),
+    paddingVertical: sc(2),
+    borderRadius: sc(4),
   },
   checkbox: {
     marginRight: sc(8),
@@ -177,6 +203,9 @@ const styles = StyleSheet.create({
   languageOption: {
     flexDirection: "row",
     alignItems: "center",
+    paddingHorizontal: sc(4),
+    paddingVertical: sc(2),
+    borderRadius: sc(4),
   },
   languageCheckbox: {
     marginRight: sc(10),

@@ -1,13 +1,7 @@
 import { memo, useMemo } from "react";
-import {
-  ColorValue,
-  Image,
-  ImageStyle,
-  StyleProp,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
+import { ColorValue, Image, ImageStyle, StyleProp } from "react-native";
 import { convertRgbToFilter } from "../utils/filter";
+import HoverPressable from "./HoverPressable";
 
 interface IconProps {
   image: string;
@@ -38,7 +32,6 @@ const Icon = memo<IconProps>(
             width={size}
             alt={title || ""}
             style={{
-              ...styles.icon,
               ...(style as any),
               filter: color
                 ? convertRgbToFilter(color as string).filter
@@ -51,7 +44,9 @@ const Icon = memo<IconProps>(
       return (
         <Image
           source={{ uri: image }}
-          style={[styles.icon, iconStyle, { tintColor: color }, style]}
+          tintColor={color}
+          resizeMode="stretch"
+          style={[iconStyle, style]}
         />
       );
     }, [svg, image, size, title, color, style]);
@@ -69,9 +64,9 @@ const Icon = memo<IconProps>(
 
     if (onPress) {
       return (
-        <TouchableOpacity onPress={onPress} style={iconStyle}>
+        <HoverPressable onPress={onPress} style={iconStyle}>
           {wrappedIcon}
-        </TouchableOpacity>
+        </HoverPressable>
       );
     }
 
@@ -80,12 +75,5 @@ const Icon = memo<IconProps>(
 );
 
 Icon.displayName = "Icon";
-
-const styles = StyleSheet.create({
-  icon: {
-    resizeMode: "stretch",
-    tintColor: "#FFFFFF",
-  },
-});
 
 export default Icon;

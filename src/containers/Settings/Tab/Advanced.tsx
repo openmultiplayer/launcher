@@ -2,7 +2,8 @@ import { invoke } from "@tauri-apps/api";
 import { open } from "@tauri-apps/api/dialog";
 import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
+import HoverPressable from "../../../components/HoverPressable";
 import Text from "../../../components/Text";
 import { defaultDialogStyles } from "../../../components/defaultDialogStyles";
 import { defaultAppearance } from "../../../constants/defaultAppearance";
@@ -140,7 +141,7 @@ const Advanced = () => {
               onSubmitEditing={() => saveModelCacheFolder(modelCacheFolder)}
               style={[inputStyle, inputColors]}
             />
-            <TouchableOpacity
+            <HoverPressable
               style={[
                 isLegacy
                   ? styles.browseButton
@@ -152,7 +153,7 @@ const Advanced = () => {
               <Text semibold color={buttonInk} size={2}>
                 {t("browse")}
               </Text>
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </View>
       )}
@@ -164,7 +165,7 @@ const Advanced = () => {
           </Text>
         )}
         <View style={isLegacy ? undefined : styles.fileButtons}>
-          <TouchableOpacity
+          <HoverPressable
             style={[fileButton, buttonSurface]}
             onPress={exportFavoriteListFile}
           >
@@ -176,9 +177,9 @@ const Advanced = () => {
             >
               {t("settings_export_favorite_list_file")}
             </Text>
-          </TouchableOpacity>
+          </HoverPressable>
 
-          <TouchableOpacity
+          <HoverPressable
             style={[fileButton, buttonSurface]}
             onPress={importFavoriteListFile}
           >
@@ -190,7 +191,7 @@ const Advanced = () => {
             >
               {t("settings_import_favorite_list_file")}
             </Text>
-          </TouchableOpacity>
+          </HoverPressable>
         </View>
       </View>
       {isLegacy && <View style={styles.pathInputContainer} />}
