@@ -42,5 +42,6 @@ export const images = {
     discord: "icons/discord.svg",
     eye: "icons/eye.svg",
     eyeOff: "icons/eye_off.svg",
+    imageFailed: "icons/image_failed.svg",
   },
 };

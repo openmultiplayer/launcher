@@ -2,7 +2,6 @@ import { shell } from "@tauri-apps/api";
 import { useMemo } from "react";
 import {
   FlatList,
-  Image,
   Pressable,
   StyleSheet,
   View,
@@ -10,6 +9,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../../../components/Icon";
+import RemoteImage from "../../../components/RemoteImage";
 import Text from "../../../components/Text";
 import WebPressable from "../../../components/WebPressable";
 import {
@@ -21,6 +21,7 @@ import { images } from "../../../constants/images";
 import { useServers } from "../../../states/servers";
 import { useTheme } from "../../../states/theme";
 import { validateWebUrl } from "../../../utils/validation";
+import { getServerBannerUrls } from "../../../utils/serverDisplay";
 import {
   SideListPane,
   useServerInfoSelection,
@@ -165,15 +166,12 @@ export default function ServerInfo() {
   const { theme, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
   const { selected } = useServers();
+  const bannerUrls = getServerBannerUrls(selected, themeType === "dark");
 
   const webUrl =
     selected && validateWebUrl(selected.rules.weburl)
       ? selected.rules.weburl
       : "";
-  const bannerUrl =
-    themeType === "dark"
-      ? selected?.omp?.bannerDark || selected?.omp?.bannerLight
-      : selected?.omp?.bannerLight || selected?.omp?.bannerDark;
   const players = useMemo<[string, number][]>(
     () => selected?.players.map(({ name, score }) => [name, score]) ?? [],
     [selected?.players]
@@ -210,7 +208,7 @@ export default function ServerInfo() {
             rows={rules}
             pane="rules"
           />
-          {(bannerUrl || webUrl) && (
+          {(bannerUrls.length > 0 || webUrl) && (
             <View style={[styles.footer, { borderTopColor: ui.edge }]}>
               <div title={webUrl}>
                 <Pressable
@@ -223,11 +221,11 @@ export default function ServerInfo() {
                     )
                   }
                 >
-                  {bannerUrl && (
-                    <Image
-                      source={{ uri: bannerUrl }}
+                  {bannerUrls.length > 0 && (
+                    <RemoteImage
+                      src={bannerUrls[0]}
+                      fallbackSrc={bannerUrls[1]}
                       style={styles.banner}
-                      resizeMode="cover"
                     />
                   )}
                   {webUrl && (

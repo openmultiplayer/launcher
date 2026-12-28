@@ -21,6 +21,20 @@ export function formatServerPing(ping?: number, withUnit = false): string {
   return withUnit ? `${ping} ms` : String(ping);
 }
 
+export function getServerBannerUrls(
+  server: Pick<Server, "omp"> | undefined,
+  dark: boolean
+): string[] {
+  const preferred = dark ? server?.omp?.bannerDark : server?.omp?.bannerLight;
+  const alternate = dark ? server?.omp?.bannerLight : server?.omp?.bannerDark;
+
+  return [preferred, alternate]
+    .map((url) => url?.trim())
+    .filter(
+      (url, index, urls): url is string => !!url && urls.indexOf(url) === index
+    );
+}
+
 export function summarizeServers(rows: readonly Server[], locale = "en") {
   const seen = new Set<string>();
   let players = 0;

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api";
 import { PING_TIMEOUT_VALUE } from "../constants/server";
+import { useJoinServerPrompt } from "../states/joinServerPrompt";
 import { usePersistentServers, useServers } from "../states/servers";
 import { Log } from "./logger";
 import { ListType, Server } from "./types";
@@ -338,4 +339,5 @@ const updateServerEveryWhere = (server: Server): void => {
   if (selected?.ip === server.ip && selected?.port === server.port) {
     setSelected(server);
   }
+  useJoinServerPrompt.getState().updateServer(server);
 };

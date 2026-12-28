@@ -1,7 +1,6 @@
 import { shell } from "@tauri-apps/api";
 import { useState } from "react";
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,12 +15,14 @@ import {
   useServerInfoSelection,
 } from "../../states/serverInfoSelection";
 import { useTheme } from "../../states/theme";
+import RemoteImage from "../../components/RemoteImage";
 import { checkLanguage, languageFilters } from "../../utils/helpers";
 import { copyServerAddress } from "../../utils/serverInfo";
 import {
   MISSING_SERVER_VALUE,
   formatServerPing,
   formatServerValue,
+  getServerBannerUrls,
 } from "../../utils/serverDisplay";
 import { getServerEndpoint, Server } from "../../utils/types";
 import { validateWebUrl } from "../../utils/validation";
@@ -359,12 +360,13 @@ export function SideLists({
   const { t } = useTranslation();
   const webUrl = serverWebsite(server);
   const themeType = useTheme((state) => state.themeType);
-  const banner =
-    themeType === "dark"
-      ? server?.omp?.bannerDark || server?.omp?.bannerLight
-      : server?.omp?.bannerLight || server?.omp?.bannerDark;
-  const bannerImage = banner && (
-    <Image source={{ uri: banner }} resizeMode="cover" style={styles.banner} />
+  const bannerUrls = getServerBannerUrls(server, themeType === "dark");
+  const bannerImage = bannerUrls.length > 0 && (
+    <RemoteImage
+      src={bannerUrls[0]}
+      fallbackSrc={bannerUrls[1]}
+      style={styles.banner}
+    />
   );
 
   return (
@@ -390,7 +392,7 @@ export function SideLists({
           heading={[t("rule"), t("value")]}
           rows={Object.entries(server?.rules ?? {})}
         />
-        {(banner || webUrl) && (
+        {(bannerUrls.length > 0 || webUrl) && (
           <View id="legacy-rules-footer" style={styles.rulesFooter}>
             {bannerImage &&
               (webUrl ? (

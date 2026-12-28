@@ -8,20 +8,13 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  Image,
-  StyleSheet,
-  TextInput,
-  View,
-  type TextStyle,
-} from "react-native";
+import { StyleSheet, TextInput, View, type TextStyle } from "react-native";
 import Dialog from "../Legacy/Dialog";
 import {
   LegacyAction,
   LegacyActions,
   LegacyButton,
   LegacyField,
-  LegacyIcon,
   LegacyText,
   LegacyTextInput,
   legacyInput,
@@ -34,6 +27,7 @@ import FeatureDisabledOverlay from "../../components/FeatureDisabledOverlay";
 import HoverPressable, { tintHover } from "../../components/HoverPressable";
 import Icon from "../../components/Icon";
 import NicknameAutocomplete from "../../components/NicknameAutocomplete";
+import RemoteImage from "../../components/RemoteImage";
 import StaticModal from "../../components/StaticModal";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import {
@@ -48,6 +42,7 @@ import { usePersistentServers, useServers } from "../../states/servers";
 import { useSettings } from "../../states/settings";
 import { useTheme } from "../../states/theme";
 import { startGame } from "../../utils/game";
+import { getServerBannerUrls } from "../../utils/serverDisplay";
 import {
   getSampVersionFromName,
   getSampVersionName,
@@ -138,25 +133,9 @@ const JoinServerPrompt = () => {
     passwordVisible ? "hide_password" : "show_password"
   );
 
-  const bannerUrl = useMemo(() => {
-    if (server && server.omp) {
-      if (themeType === "dark") {
-        if (server.omp.bannerDark && server.omp.bannerDark.length)
-          return server.omp.bannerDark;
-      } else {
-        if (server.omp.bannerLight && server.omp.bannerLight.length)
-          return server.omp.bannerLight;
-      }
-    }
-    return "";
-  }, [server, themeType]);
-
-  const logoUrl = useMemo(() => {
-    if (server && server.omp) {
-      if (server.omp.logo && server.omp.logo.length) return server.omp.logo;
-    }
-    return "";
-  }, [server]);
+  const bannerUrls = getServerBannerUrls(server, themeType === "dark");
+  const hasBanner = bannerUrls.length > 0;
+  const logoUrl = server?.omp?.logo?.trim() || "";
 
   const inputColors = {
     color: theme.textPrimary,
@@ -250,9 +229,6 @@ const JoinServerPrompt = () => {
   }
 
   if (isLegacy && server) {
-    const previewBanner =
-      bannerUrl ||
-      (themeType === "dark" ? server.omp?.bannerLight : server.omp?.bannerDark);
     return (
       <Dialog
         title={t("legacy_properties")}
@@ -267,7 +243,9 @@ const JoinServerPrompt = () => {
         >
           <View style={legacyProperties.card}>
             <View style={legacyProperties.heading}>
-              {logoUrl && <LegacyIcon src={logoUrl} size={18} />}
+              {logoUrl && (
+                <RemoteImage src={logoUrl} style={legacyProperties.logo} />
+              )}
               <LegacyText
                 role="heading"
                 aria-level={3}
@@ -276,14 +254,11 @@ const JoinServerPrompt = () => {
                 {server.hostname}
               </LegacyText>
             </View>
-            {previewBanner && (
-              <img
+            {hasBanner && (
+              <RemoteImage
+                src={bannerUrls[0]}
+                fallbackSrc={bannerUrls[1]}
                 style={legacyPropertiesBanner}
-                src={previewBanner}
-                alt=""
-                onError={(event) => {
-                  event.currentTarget.hidden = true;
-                }}
               />
             )}
             <Details server={server} showWebsite />
@@ -385,25 +360,18 @@ const JoinServerPrompt = () => {
           { backgroundColor: ui.dialogSurface },
         ]}
       >
-        {!!bannerUrl && (
-          <View
-            style={[
-              styles.banner,
-              { backgroundColor: theme.itemBackgroundColor },
-            ]}
-          >
-            <Image
-              source={{ uri: bannerUrl }}
-              style={styles.bannerImage}
-              resizeMode="cover"
-            />
-          </View>
+        {hasBanner && (
+          <RemoteImage
+            src={bannerUrls[0]}
+            fallbackSrc={bannerUrls[1]}
+            style={styles.banner}
+          />
         )}
         <View style={styles.content}>
-          <View style={[styles.identity, !bannerUrl && styles.identityInset]}>
+          <View style={[styles.identity, !hasBanner && styles.identityInset]}>
             {!!logoUrl && (
-              <Image
-                source={{ uri: logoUrl }}
+              <RemoteImage
+                src={logoUrl}
                 style={[
                   styles.logo,
                   {
@@ -411,7 +379,6 @@ const JoinServerPrompt = () => {
                     borderColor: ui.dialogSurface,
                   },
                 ]}
-                resizeMode="cover"
               />
             )}
             <View style={styles.serverName}>
@@ -582,7 +549,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: defaultSize.panelRadius - 1,
     borderTopRightRadius: defaultSize.panelRadius - 1,
   },
-  bannerImage: { width: "100%", height: "100%" },
   content: { padding: 16, gap: 9 },
   identity: { flexDirection: "row", alignItems: "center", gap: 9 },
   identityInset: { paddingRight: 30 },
@@ -603,8 +569,7 @@ export default JoinServerPrompt;
 
 const legacyPropertiesBanner = {
   width: "100%",
-  maxHeight: 64,
-  objectFit: "cover",
+  height: 64,
   marginBottom: 7,
   borderRadius: 2,
 } as const;
@@ -639,5 +604,6 @@ const legacyProperties = StyleSheet.create({
     marginBottom: 6,
   },
   hostname: { flexShrink: 1, fontSize: 14, fontWeight: "bold" },
+  logo: { width: 18, height: 18, borderRadius: 2 },
   nickname: { gap: 5, marginBottom: 10, zIndex: 2 },
 });

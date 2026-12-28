@@ -1,0 +1,81 @@
+.remote-image__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+.remote-image__image[data-loaded="true"] {
+  opacity: 1;
+}
+
+.remote-image__failure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.remote-image__failure img {
+  width: 24px;
+  height: 24px;
+  max-width: 60%;
+  max-height: 60%;
+  object-fit: contain;
+}
+
+.remote-image__placeholder {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: remote-image-placeholder-in 160ms ease-out both;
+  pointer-events: none;
+}
+
+.remote-image__shimmer {
+  position: absolute;
+  inset: 0;
+  opacity: 0.65;
+  transform: translateX(-100%);
+  animation: remote-image-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes remote-image-placeholder-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes remote-image-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remote-image__image {
+    transition: none;
+  }
+
+  .remote-image__placeholder {
+    animation: none;
+  }
+
+  .remote-image__shimmer {
+    animation: none;
+    opacity: 0.35;
+    transform: none;
+  }
+}
