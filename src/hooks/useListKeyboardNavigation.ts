@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Browser } from "../containers/MainBody/useBrowser";
 import { useGenericTempState } from "../states/genericStates";
+import { useJoinServerPrompt } from "../states/joinServerPrompt";
 import {
   ListPane,
   useServerInfoSelection,
@@ -17,6 +18,14 @@ const NAVIGATION_KEYS = new Set([
 const SERVER_ROW_HEIGHT = 34;
 const LEGACY_SERVER_ROW_HEIGHT = 19;
 const INFO_ROW_HEIGHT = 25;
+const OPEN_OVERLAY_SELECTOR =
+  '[aria-modal="true"], [role="dialog"], [role="menu"]';
+const SIDE_ROW_SELECTOR = [
+  '[id^="info-players-row-"]',
+  '[id^="info-rules-row-"]',
+  '[id^="legacy-players-row-"]',
+  '[id^="legacy-rules-row-"]',
+].join(", ");
 
 const SCROLL_ROOTS: Record<ListPane, string[]> = {
   servers: ["main-container", "legacy-grid-scroll"],
@@ -25,6 +34,56 @@ const SCROLL_ROOTS: Record<ListPane, string[]> = {
 };
 
 type RevealAlignment = "nearest" | "start" | "end";
+
+function isServerListFocus(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (
+    target.closest(
+      "button, input, textarea, select, a[href], [contenteditable='true']"
+    )
+  )
+    return false;
+  return !!(
+    target.closest("[data-row-index]") ||
+    target.closest('[data-legacy-server-row], [id^="server-row-"]') ||
+    target.id === "legacy-grid" ||
+    target.id === "main-container" ||
+    target.id === "legacy-grid-scroll"
+  );
+}
+
+function getServerRowIndex(target: EventTarget | null): number | null {
+  if (!(target instanceof Element)) return null;
+  const row = target.closest<HTMLElement>("[data-row-index]");
+  if (!row) return null;
+  const index = Number(row.dataset.rowIndex);
+  return Number.isInteger(index) && index >= 0 ? index : null;
+}
+
+function isSideListFocus(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest(SIDE_ROW_SELECTOR);
+}
+
+function hasOpenOverlay(): boolean {
+  return !!document.querySelector(OPEN_OVERLAY_SELECTOR);
+}
+
+function focusRowAtIndex(index: number): boolean {
+  const row = document.querySelector<HTMLElement>(
+    `[data-row-index="${index}"]`
+  );
+  if (!row) return false;
+
+  const target = row.hasAttribute("tabindex")
+    ? row
+    : (row.querySelector<HTMLElement>(`[id="server-row-${index}"]`) ??
+      row.querySelector<HTMLElement>("[tabindex]") ??
+      row);
+  target.focus({ preventScroll: true });
+  return (
+    document.activeElement === target || row.contains(document.activeElement)
+  );
+}
 
 function getScrollNode(pane: ListPane): HTMLElement | null {
   for (const id of SCROLL_ROOTS[pane]) {
@@ -142,26 +201,88 @@ export function useListKeyboardNavigation(browser: Browser) {
   }, [activePane, selectedIndex, selected?.omp?.discordInvite]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!NAVIGATION_KEYS.has(event.key)) return;
+    let keyboardSelection = false;
+    let focusFrame: number | null = null;
+
+    const stopRowFocus = () => {
+      if (focusFrame !== null) {
+        cancelAnimationFrame(focusFrame);
+        focusFrame = null;
+      }
+    };
+
+    const focusSelectedRow = (index: number, remainingFrames = 20) => {
+      stopRowFocus();
+      const attempt = () => {
+        focusFrame = null;
+        if (hasOpenOverlay()) return;
+        if (focusRowAtIndex(index)) return;
+        if (remainingFrames <= 0) return;
+        remainingFrames--;
+        focusFrame = requestAnimationFrame(attempt);
+      };
+      attempt();
+    };
+
+    const onEnter = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      if (event.defaultPrevented || event.altKey || event.metaKey) return;
       if (useGenericTempState.getState().filterMenu) return;
+      if (document.querySelector('[data-dragging="true"]')) return;
+      if (hasOpenOverlay()) return;
+
+      const currentNavigation = navigation.current;
+      const sideListFocused = isSideListFocus(event.target);
+      if (sideListFocused || currentNavigation.activePane !== "servers") {
+        if (sideListFocused || isServerListFocus(event.target)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
+      const pageHasFocus =
+        event.target === document.body ||
+        event.target === document.documentElement;
       if (
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey
+        !isServerListFocus(event.target) &&
+        !(keyboardSelection && pageHasFocus)
       )
         return;
+
+      const focusedIndex = getServerRowIndex(event.target);
+      const focusedServer =
+        focusedIndex === null
+          ? undefined
+          : currentNavigation.rows[focusedIndex];
+      const server = keyboardSelection
+        ? (currentNavigation.selected ?? focusedServer)
+        : (focusedServer ?? currentNavigation.selected);
+      if (!server) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      stopRowFocus();
+      if (keyboardSelection && currentNavigation.selectedIndex >= 0)
+        focusRowAtIndex(currentNavigation.selectedIndex);
+      currentNavigation.select(server);
+      const { setServer, showPrompt } = useJoinServerPrompt.getState();
+      setServer(server);
+      showPrompt(true);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") {
+        if (!hasOpenOverlay()) keyboardSelection = false;
+        stopRowFocus();
+        return;
+      }
+      if (!NAVIGATION_KEYS.has(event.key)) return;
+      if (useGenericTempState.getState().filterMenu) return;
+      if (event.defaultPrevented || event.altKey || event.metaKey) return;
 
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']"))
         return;
-      if (
-        document.querySelector(
-          '[aria-modal="true"], [role="dialog"], [role="menu"]'
-        )
-      )
-        return;
+      if (hasOpenOverlay()) return;
 
       const currentNavigation = navigation.current;
       const count =
@@ -209,29 +330,78 @@ export function useListKeyboardNavigation(browser: Browser) {
           break;
       }
       event.preventDefault();
-      if (next === current) return;
+      const alignment =
+        event.key === "Home"
+          ? "start"
+          : event.key === "End"
+            ? "end"
+            : "nearest";
 
       if (currentNavigation.activePane === "servers") {
-        currentNavigation.selectedIndex = next;
-        currentNavigation.selected = currentNavigation.rows[next];
-        currentNavigation.select(currentNavigation.rows[next], true);
-      } else {
-        currentNavigation.sideSelection = {
-          pane: currentNavigation.activePane,
-          index: next,
-        };
-        useServerInfoSelection
-          .getState()
-          .selectSideItem(currentNavigation.activePane, next);
+        keyboardSelection = true;
+        if (next !== current) {
+          currentNavigation.selectedIndex = next;
+          currentNavigation.selected = currentNavigation.rows[next];
+          currentNavigation.select(currentNavigation.rows[next], true);
+          revealIndex("servers", next, alignment);
+        }
+        focusSelectedRow(next);
+        return;
       }
-      revealIndex(
-        currentNavigation.activePane,
-        next,
-        event.key === "Home" ? "start" : event.key === "End" ? "end" : "nearest"
-      );
+
+      keyboardSelection = false;
+      if (next === current) return;
+      currentNavigation.sideSelection = {
+        pane: currentNavigation.activePane,
+        index: next,
+      };
+      useServerInfoSelection
+        .getState()
+        .selectSideItem(currentNavigation.activePane, next);
+      revealIndex(currentNavigation.activePane, next, alignment);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      stopRowFocus();
+      const target = event.target;
+      if (target instanceof Element && target.closest(OPEN_OVERLAY_SELECTOR))
+        return;
+      keyboardSelection = false;
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      const target = event.target;
+      if (
+        !(target instanceof Element) ||
+        !target.closest("#main-container, #legacy-grid-scroll")
+      )
+        return;
+
+      event.preventDefault();
+      const scroll = getScrollNode("servers");
+      if (!scroll) return;
+
+      const delta =
+        event.deltaMode === 1
+          ? event.deltaY * getRowHeight("servers")
+          : event.deltaMode === 2
+            ? event.deltaY * scroll.clientHeight
+            : event.deltaY;
+      if (delta) scroll.scrollTop += delta;
     };
 
+    document.addEventListener("keydown", onEnter, true);
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("wheel", onWheel, {
+      capture: true,
+      passive: false,
+    });
+    return () => {
+      stopRowFocus();
+      document.removeEventListener("keydown", onEnter, true);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("wheel", onWheel, true);
+    };
   }, []);
 }

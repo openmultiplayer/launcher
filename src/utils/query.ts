@@ -1,9 +1,10 @@
 import { invoke } from "@tauri-apps/api";
+import { PING_TIMEOUT_VALUE } from "../constants/server";
 import { usePersistentServers, useServers } from "../states/servers";
 import { Log } from "./logger";
 import { ListType, Server } from "./types";
 
-export const PING_TIMEOUT_VALUE = 9999;
+export { PING_TIMEOUT_VALUE };
 const DEFAULT_PING_VALUE = 0;
 
 interface QueryResult {

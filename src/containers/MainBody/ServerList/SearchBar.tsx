@@ -1,13 +1,8 @@
 import { t } from "i18next";
 import { memo, useCallback, useMemo } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 import Icon from "../../../components/Icon";
+import HoverPressable, { tintHover } from "../../../components/HoverPressable";
 import Text from "../../../components/Text";
 import { images } from "../../../constants/images";
 import {
@@ -42,7 +37,7 @@ const ActionIcon = memo<ActionIconProps>(
     const { themeType } = useTheme();
     const ui = defaultAppearance[themeType];
     return (
-      <TouchableOpacity
+      <HoverPressable
         style={[
           styles.control,
           !!label && styles.primaryAction,
@@ -52,7 +47,8 @@ const ActionIcon = memo<ActionIconProps>(
             borderColor: buttonColor,
           },
         ]}
-        accessibilityLabel={title}
+        hoverStyle={buttonColor ? tintHover : undefined}
+        aria-label={title}
         onPress={onPress}
       >
         <Icon
@@ -67,7 +63,7 @@ const ActionIcon = memo<ActionIconProps>(
             {label}
           </Text>
         )}
-      </TouchableOpacity>
+      </HoverPressable>
     );
   }
 );
@@ -167,11 +163,12 @@ const SearchBar = memo(() => {
 
   return (
     <View style={styles.searchContainer}>
-      <TouchableOpacity
+      <HoverPressable
         style={[
           styles.control,
           { backgroundColor: filterMenu ? ui.selected : ui.controlFill },
         ]}
+        hoverStyle={filterMenu ? tintHover : undefined}
         onPress={handleFilterToggle}
       >
         <Icon
@@ -184,7 +181,7 @@ const SearchBar = memo(() => {
         {showFiltersBadge && (
           <View style={[styles.badge, { backgroundColor: theme.primary }]} />
         )}
-      </TouchableOpacity>
+      </HoverPressable>
       <View
         id="default-search-field"
         style={[styles.inputContainer, { backgroundColor: ui.inputFill }]}
@@ -205,8 +202,9 @@ const SearchBar = memo(() => {
           onChangeText={setSearchQuery}
         />
         {searchQuery.length > 0 && (
-          <Pressable
+          <HoverPressable
             onPress={handleClearSearch}
+            hoverStyle={tintHover}
             style={[
               styles.clearButton,
               { backgroundColor: theme.itemBackgroundColor },
@@ -215,7 +213,7 @@ const SearchBar = memo(() => {
             <Text size={2} color={theme.textPlaceholder}>
               ✖
             </Text>
-          </Pressable>
+          </HoverPressable>
         )}
       </View>
       <View style={styles.actionButtonsContainer}>

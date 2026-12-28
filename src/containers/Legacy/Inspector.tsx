@@ -17,8 +17,12 @@ import {
 } from "../../states/serverInfoSelection";
 import { useTheme } from "../../states/theme";
 import { checkLanguage, languageFilters } from "../../utils/helpers";
-import { PING_TIMEOUT_VALUE } from "../../utils/query";
 import { copyServerAddress } from "../../utils/serverInfo";
+import {
+  MISSING_SERVER_VALUE,
+  formatServerPing,
+  formatServerValue,
+} from "../../utils/serverDisplay";
 import { getServerEndpoint, Server } from "../../utils/types";
 import { validateWebUrl } from "../../utils/validation";
 import PingChart from "../PingChart";
@@ -43,8 +47,6 @@ function serverWebsite(server?: Server) {
   return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }
 
-const EMPTY_VALUE = "- - -";
-
 export function Details({
   server,
   showWebsite = false,
@@ -56,6 +58,8 @@ export function Details({
   const address = server && getServerEndpoint(server);
   const discord = server?.omp?.discordInvite;
   const website = showWebsite ? serverWebsite(server) : undefined;
+  const mode = formatServerValue(server?.gameMode);
+  const language = formatServerValue(server?.language);
   const label = (text: string) => (
     <LegacyText style={styles.detailLabel}>{text}</LegacyText>
   );
@@ -71,31 +75,23 @@ export function Details({
             {address} {"  "}⧉
           </LegacyLink>
         ) : (
-          <LegacyText>{EMPTY_VALUE}</LegacyText>
+          <LegacyText>{MISSING_SERVER_VALUE}</LegacyText>
         )}
       </View>
       {label(t("players"))}
       <LegacyText>
         {server
           ? `${server.playerCount} / ${server.maxPlayers}`
-          : EMPTY_VALUE}
+          : MISSING_SERVER_VALUE}
       </LegacyText>
       {label(t("ping"))}
-      <LegacyText>
-        {server && server.ping > 0 && server.ping < PING_TIMEOUT_VALUE
-          ? `${server.ping} ms`
-          : EMPTY_VALUE}
-      </LegacyText>
+      <LegacyText>{formatServerPing(server?.ping, true)}</LegacyText>
       {label(t("mode"))}
-      <LegacyTooltip title={server?.gameMode}>
-        <LegacyText numberOfLines={1}>
-          {server?.gameMode || EMPTY_VALUE}
-        </LegacyText>
+      <LegacyTooltip title={mode === MISSING_SERVER_VALUE ? undefined : mode}>
+        <LegacyText numberOfLines={1}>{mode}</LegacyText>
       </LegacyTooltip>
       {label(t("legacy_language"))}
-      <LegacyText numberOfLines={1}>
-        {server?.language || EMPTY_VALUE}
-      </LegacyText>
+      <LegacyText numberOfLines={1}>{language}</LegacyText>
       {website && (
         <>
           {label(t("legacy_website"))}
@@ -152,16 +148,16 @@ export function Inspector({ server }: { server?: Server }) {
       <View
         style={styles.fieldset}
         role="group"
-        accessibilityLabel={t("legacy_filter")}
+        aria-label={t("legacy_filter")}
       >
         <LegacyText style={styles.legend}>{t("legacy_filter")}</LegacyText>
         <View style={styles.filters}>
-          <View nativeID="legacy-filter-edits" style={styles.filterEdits}>
+          <View id="legacy-filter-edits" style={styles.filterEdits}>
             <View style={styles.filterEdit}>
               <LegacyText>{t("mode")}</LegacyText>
               <LegacyTooltip title={t("search_for_server_hostname_mode")}>
                 <TextInput
-                  accessibilityLabel={t("mode")}
+                  aria-label={t("mode")}
                   style={[legacyInput, styles.filterInput]}
                   value={searchData.query}
                   onChangeText={(text) => setSearchData("query", text)}
@@ -256,7 +252,9 @@ function SideTable({
   const columns = rules ? styles.ruleColumns : styles.playerColumns;
   const pane: SideListPane = rules ? "rules" : "players";
   const sideSelection = useServerInfoSelection((state) => state.sideSelection);
-  const selectSideItem = useServerInfoSelection((state) => state.selectSideItem);
+  const selectSideItem = useServerInfoSelection(
+    (state) => state.selectSideItem
+  );
   const setActivePane = useServerInfoSelection((state) => state.setActivePane);
   const selectedIndex = sideSelection?.pane === pane ? sideSelection.index : -1;
 
@@ -388,12 +386,12 @@ export function SideLists({
           rows={Object.entries(server?.rules ?? {})}
         />
         {(banner || webUrl) && (
-          <View nativeID="legacy-rules-footer" style={styles.rulesFooter}>
+          <View id="legacy-rules-footer" style={styles.rulesFooter}>
             {bannerImage &&
               (webUrl ? (
                 <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("legacy_website")}
+                  role="button"
+                  aria-label={t("legacy_website")}
                   onPress={() => shell.open(webUrl)}
                   style={webStyle({ cursor: "pointer" })}
                 >
@@ -421,8 +419,12 @@ const styles = StyleSheet.create({
     display: "grid",
     gridTemplateColumns: "238px minmax(165px, 1fr) minmax(165px, 36%)",
     gap: 6,
-    padding: "6px 5px 3px 2px",
-    borderTop: `1px solid ${color.edge}`,
+    paddingTop: 6,
+    paddingRight: 5,
+    paddingBottom: 3,
+    paddingLeft: 2,
+    borderTopWidth: 1,
+    borderTopColor: color.edge,
     backgroundColor: color.surface,
   }),
   narrow: { gap: 4, paddingHorizontal: 4 },

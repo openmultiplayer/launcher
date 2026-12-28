@@ -30,6 +30,11 @@ import { tableStyles } from "./defaultTableStyles";
 import { getServerEndpoint, Server } from "../../../utils/types";
 import { useServerInfoSelection } from "../../../states/serverInfoSelection";
 import { useServers } from "../../../states/servers";
+import {
+  MISSING_SERVER_VALUE,
+  formatServerPing,
+  formatServerValue,
+} from "../../../utils/serverDisplay";
 
 interface IProps {
   server: Server;
@@ -78,6 +83,9 @@ const ServerItem = memo((props: IProps) => {
   const statusTitle = t(
     server.hasPassword ? "locked" : unlocked ? "unlocked" : "offline"
   );
+  const ping = formatServerPing(server.ping);
+  const mode = formatServerValue(server.gameMode);
+  const language = formatServerValue(server.language);
 
   if (isLegacy) {
     const hostname = server.hostname || `${server.ip}:${server.port}`;
@@ -114,7 +122,15 @@ const ServerItem = memo((props: IProps) => {
         role="row"
         aria-selected={selected}
         tabIndex={isDraggable ? 0 : -1}
-        dataSet={{ legacyServerRow: "", legacySelected: String(selected) }}
+        dataSet={{
+          legacyServerRow: "",
+          legacySelected: String(selected),
+          rowIndex: String(index),
+          dragging: String(isDragging || isBeingDragged),
+        }}
+        onFocus={() =>
+          useServerInfoSelection.getState().setActivePane("servers")
+        }
         style={[
           legacyGridRow,
           webStyle(style ?? {}),
@@ -141,7 +157,7 @@ const ServerItem = memo((props: IProps) => {
       >
         <LegacyView
           role="gridcell"
-          accessibilityLabel={statusTitle}
+          aria-label={statusTitle}
           style={[...cellStyle, legacyItemStyles.lock]}
         >
           <LegacyTooltip title={statusTitle}>
@@ -168,13 +184,13 @@ const ServerItem = memo((props: IProps) => {
           </LegacyTooltip>
         </LegacyView>
         {valueCell(`${server.playerCount}/${server.maxPlayers}`)}
+        {valueCell(ping)}
+        {valueCell(mode, mode === MISSING_SERVER_VALUE ? undefined : mode)}
         {valueCell(
-          server.ping > 0 && server.ping < PING_TIMEOUT_VALUE
-            ? server.ping
-            : "—"
+          language,
+          language === MISSING_SERVER_VALUE ? undefined : language,
+          true
         )}
-        {valueCell(server.gameMode, server.gameMode)}
-        {valueCell(server.language, server.language, true)}
       </LegacyView>
     );
   }
@@ -202,6 +218,8 @@ const ServerItem = memo((props: IProps) => {
   return (
     <div
       ref={setNodeRef}
+      data-row-index={index}
+      data-dragging={isDragging || isBeingDragged ? "true" : "false"}
       style={{
         ...style,
         opacity: isDragging || isBeingDragged ? 0.7 : 1,
@@ -209,11 +227,12 @@ const ServerItem = memo((props: IProps) => {
       }}
       {...(isDraggable ? listeners : {})}
       {...(isDraggable ? attributes : {})}
+      onFocus={() => useServerInfoSelection.getState().setActivePane("servers")}
     >
       <Pressable
         key={"server-item-" + index}
         id={`server-row-${index}`}
-        accessibilityState={{ selected }}
+        aria-selected={selected}
         style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
           tableStyles.row,
           styles.serverRow,
@@ -226,14 +245,13 @@ const ServerItem = memo((props: IProps) => {
               ? accents.selectedRow
               : hovered
                 ? ui.hover
-                : theme.serverListItemBackgroundColor,
+                : index % 2
+                  ? ui.stripe
+                  : "transparent",
             borderStartColor: selected ? ui.accent : "transparent",
           },
         ]}
         onPress={onPress}
-        onFocus={() =>
-          useServerInfoSelection.getState().setActivePane("servers")
-        }
         // @ts-ignore React Native Web forwards context-menu events.
         onContextMenu={(event) => {
           event.preventDefault();
@@ -273,12 +291,12 @@ const ServerItem = memo((props: IProps) => {
         </View>
         <View style={tableStyles.ping}>
           <Text style={tableStyles.number} color={metadataColor}>
-            {server.ping === PING_TIMEOUT_VALUE ? "-" : server.ping}
+            {ping}
           </Text>
         </View>
         <View style={tableStyles.mode}>
           <Text style={styles.name} color={metadataColor}>
-            {server.gameMode}
+            {mode}
           </Text>
         </View>
         <View style={tableStyles.players}>

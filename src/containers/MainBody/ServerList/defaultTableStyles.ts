@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type TextStyle } from "react-native";
 
 export const DEFAULT_ROW_HEIGHT = 34;
 
@@ -42,5 +42,8 @@ export const tableStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "flex-end",
   },
-  number: { fontVariant: ["tabular-nums"], fontSize: 13 },
+  number: {
+    fontVariant: "tabular-nums" as unknown as TextStyle["fontVariant"],
+    fontSize: 13,
+  },
 });

@@ -1,12 +1,20 @@
 import { shell } from "@tauri-apps/api";
 import { useMemo } from "react";
-import { FlatList, Image, Pressable, StyleSheet, View } from "react-native";
+import {
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  type TextStyle,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../../../components/Icon";
 import Text from "../../../components/Text";
 import {
   defaultAppearance,
   defaultSize,
+  serverAccents,
 } from "../../../constants/defaultAppearance";
 import { images } from "../../../constants/images";
 import { useServers } from "../../../states/servers";
@@ -35,14 +43,16 @@ function InfoTable({
 }: InfoTableProps) {
   const { theme, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
+  const accents = serverAccents[themeType];
   const sideSelection = useServerInfoSelection((state) => state.sideSelection);
-  const selectSideItem = useServerInfoSelection((state) => state.selectSideItem);
+  const selectSideItem = useServerInfoSelection(
+    (state) => state.selectSideItem
+  );
   const setActivePane = useServerInfoSelection((state) => state.setActivePane);
   const clearSideSelection = useServerInfoSelection(
     (state) => state.clearSideSelection
   );
-  const selectedIndex =
-    sideSelection?.pane === pane ? sideSelection.index : -1;
+  const selectedIndex = sideSelection?.pane === pane ? sideSelection.index : -1;
 
   return (
     <LegacyView
@@ -100,17 +110,21 @@ function InfoTable({
             return (
               <Pressable
                 id={`info-${pane}-row-${index}`}
-                accessibilityState={{ selected }}
+                aria-selected={selected}
                 onPress={() => selectSideItem(pane, index)}
                 onFocus={() => setActivePane(pane)}
-                style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
+                style={({
+                  hovered,
+                }: {
+                  hovered?: boolean;
+                  pressed: boolean;
+                }) => [
                   styles.row,
                   index % 2 === 1 && {
                     backgroundColor: theme.textInputBackgroundColor,
                   },
-                  selected && { backgroundColor: ui.selected },
-                  hovered &&
-                    !selected && { backgroundColor: ui.hover },
+                  selected && { backgroundColor: accents.selectedRow },
+                  hovered && !selected && { backgroundColor: ui.hover },
                   webStyle({ cursor: "default", outlineStyle: "none" }),
                 ]}
               >
@@ -122,7 +136,9 @@ function InfoTable({
                   style={{ minWidth: 0, maxWidth: "55%" }}
                 >
                   <Text
-                    color={theme.textSecondary}
+                    color={
+                      selected ? accents.selectedMetadata : theme.textSecondary
+                    }
                     style={[styles.value, numeric && styles.number]}
                   >
                     {value}
@@ -192,7 +208,7 @@ export default function ServerInfo() {
               <div title={webUrl}>
                 <Pressable
                   disabled={!webUrl}
-                  accessibilityLabel={webUrl || undefined}
+                  aria-label={webUrl || undefined}
                   style={styles.website}
                   onPress={() =>
                     shell.open(
@@ -257,7 +273,9 @@ const styles = StyleSheet.create({
   key: { flex: 1, minWidth: 0, fontSize: 13 },
   columnHeading: { fontSize: 13 },
   value: webStyle({ display: "block", fontSize: 13, textAlign: "right" }),
-  number: { fontVariant: ["tabular-nums"] },
+  number: {
+    fontVariant: "tabular-nums" as unknown as TextStyle["fontVariant"],
+  },
   divider: { height: 1 },
   footer: { flexShrink: 0, padding: 8, borderTopWidth: 1 },
   website: { gap: 5 },

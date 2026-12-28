@@ -13,6 +13,7 @@ type WebViewEvents = Pick<
   | "onBlur"
   | "onClick"
   | "onContextMenu"
+  | "onFocus"
   | "onKeyDown"
   | "onKeyDownCapture"
   | "onMouseEnter"

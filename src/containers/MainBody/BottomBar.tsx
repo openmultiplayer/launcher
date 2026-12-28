@@ -1,8 +1,9 @@
 import { shell } from "@tauri-apps/api";
 import { t } from "i18next";
 import { useMemo } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View, type TextStyle } from "react-native";
 import Icon from "../../components/Icon";
+import HoverPressable, { tintHover } from "../../components/HoverPressable";
 import Text from "../../components/Text";
 import {
   defaultAppearance,
@@ -13,7 +14,7 @@ import { images } from "../../constants/images";
 import { usePersistentServers, useServers } from "../../states/servers";
 import { useTheme } from "../../states/theme";
 import { copyServerAddress } from "../../utils/serverInfo";
-import { PING_TIMEOUT_VALUE } from "../../utils/query";
+import { formatServerPing, formatServerValue } from "../../utils/serverDisplay";
 import { validateWebUrl } from "../../utils/validation";
 import Chart from "../PingChart";
 
@@ -50,6 +51,8 @@ const BottomBar = () => {
     boxShadow: server.usingOmp ? `0 0 7px ${accents.badgeGlow}` : undefined,
   };
   const iconTile = [styles.iconTile, { backgroundColor: ui.selected }];
+  const mode = formatServerValue(server.gameMode);
+  const language = formatServerValue(server.language);
 
   return (
     <View style={[styles.dock, { borderTopColor: ui.edge }]}>
@@ -72,7 +75,7 @@ const BottomBar = () => {
               <Text color={theme.textSecondary} style={styles.address}>
                 {server.ip}:{server.port}
               </Text>
-              <TouchableOpacity
+              <HoverPressable
                 style={[
                   styles.copy,
                   {
@@ -80,12 +83,13 @@ const BottomBar = () => {
                     backgroundColor: accents.copyFill,
                   },
                 ]}
+                hoverStyle={tintHover}
                 onPress={() => copyServerAddress(server)}
               >
                 <Text semibold color={accents.copyInk} style={styles.small}>
                   {t("copy")}
                 </Text>
-              </TouchableOpacity>
+              </HoverPressable>
             </View>
             <View style={styles.meta}>
               <View style={iconTile}>
@@ -112,30 +116,28 @@ const BottomBar = () => {
                 />
               </View>
               <Text color={theme.textSecondary} style={styles.truncate}>
-                {server.gameMode || "—"}
+                {mode}
               </Text>
             </View>
-            {!!server.language && (
-              <View style={styles.meta}>
-                <View style={iconTile}>
-                  <Icon
-                    image={images.icons.language}
-                    size={14}
-                    color={theme.textSecondary}
-                  />
-                </View>
-                <Text color={theme.textSecondary} style={styles.truncate}>
-                  {server.language}
-                </Text>
+            <View style={styles.meta}>
+              <View style={iconTile}>
+                <Icon
+                  image={images.icons.language}
+                  size={14}
+                  color={theme.textSecondary}
+                />
               </View>
-            )}
+              <Text color={theme.textSecondary} style={styles.truncate}>
+                {language}
+              </Text>
+            </View>
           </View>
         </View>
       </View>
       <View style={styles.actionColumn}>
         <View style={styles.actions}>
           {discordInvite.length > 0 && (
-            <TouchableOpacity
+            <HoverPressable
               style={[
                 styles.action,
                 {
@@ -143,6 +145,7 @@ const BottomBar = () => {
                   backgroundColor: serverAccents.discord,
                 },
               ]}
+              hoverStyle={tintHover}
               onPress={() => shell.open(discordInvite)}
             >
               <Icon
@@ -154,9 +157,9 @@ const BottomBar = () => {
               <Text semibold color="white" style={styles.truncate}>
                 {t("join_discord")}
               </Text>
-            </TouchableOpacity>
+            </HoverPressable>
           )}
-          <TouchableOpacity
+          <HoverPressable
             style={[
               styles.action,
               {
@@ -164,6 +167,7 @@ const BottomBar = () => {
                 backgroundColor: theme.primary,
               },
             ]}
+            hoverStyle={tintHover}
             onPress={() => {
               if (favorited) {
                 removeFromFavorites(server);
@@ -181,7 +185,7 @@ const BottomBar = () => {
             <Text semibold color="white" style={styles.truncate}>
               {favorited ? t("remove_from_favorites") : t("add_to_favorites")}
             </Text>
-          </TouchableOpacity>
+          </HoverPressable>
         </View>
       </View>
       <View style={styles.chart}>
@@ -190,9 +194,7 @@ const BottomBar = () => {
             {t("ping")}
           </Text>
           <Text semibold color={ui.accent} style={styles.number}>
-            {server.ping > 0 && server.ping < PING_TIMEOUT_VALUE
-              ? `${server.ping} ms`
-              : "—"}
+            {formatServerPing(server.ping, true)}
           </Text>
         </View>
         <Chart containerStyle={styles.plot} />
@@ -234,7 +236,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   address: {
-    fontVariant: ["tabular-nums"],
+    fontVariant: "tabular-nums" as unknown as TextStyle["fontVariant"],
     fontSize: 13,
     flexShrink: 1,
     minWidth: 0,
@@ -246,7 +248,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   small: { fontSize: 12 },
-  number: { fontSize: 12, fontVariant: ["tabular-nums"] },
+  number: {
+    fontSize: 12,
+    fontVariant: "tabular-nums" as unknown as TextStyle["fontVariant"],
+  },
   actionColumn: { width: 198, alignItems: "flex-start" },
   actions: { maxWidth: "100%", gap: 5 },
   action: {

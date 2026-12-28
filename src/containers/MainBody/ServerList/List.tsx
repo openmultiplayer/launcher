@@ -74,7 +74,7 @@ function LegacyHeader({
     <View style={[legacyGridRow, legacyGridStyles.header]} role="row">
       <View
         role="columnheader"
-        accessibilityLabel={t("legacy_server_status")}
+        aria-label={t("legacy_server_status")}
         style={[legacyGridCell, legacyGridStyles.statusCell]}
       >
         <LegacyIcon src={legacyIcons.status} size={16} />

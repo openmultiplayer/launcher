@@ -2,6 +2,7 @@ import {
   closestCenter,
   DndContext,
   DragEndEvent,
+  KeyboardCode,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -20,7 +21,14 @@ import List from "./List";
 import ServerItem from "./Item";
 
 const pointerSensorOptions = { activationConstraint: { distance: 8 } };
-const keyboardSensorOptions = { coordinateGetter: sortableKeyboardCoordinates };
+const keyboardSensorOptions = {
+  coordinateGetter: sortableKeyboardCoordinates,
+  keyboardCodes: {
+    start: [KeyboardCode.Space],
+    cancel: [KeyboardCode.Esc],
+    end: [KeyboardCode.Space, KeyboardCode.Tab],
+  },
+};
 
 function BrowserList({
   rows,
