@@ -1,5 +1,13 @@
 import { t } from "i18next";
-import { ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
+import { useLayoutEffect, useRef } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ViewStyle,
+} from "react-native";
 import CheckBox from "../../components/CheckBox";
 import HoverPressable from "../../components/HoverPressable";
 import ModalBackdrop from "../../components/ModalBackdrop";
@@ -13,13 +21,39 @@ import { languageFilters } from "../../utils/helpers";
 import { sc } from "../../utils/sizeScaler";
 import { LegacyView } from "../Legacy/styles";
 
-const FiltersModal = ({ closing }: { closing?: boolean }) => {
+interface FiltersModalProps {
+  closing?: boolean;
+  initialLanguageScrollOffset?: number;
+  onLanguageScrollOffsetChange?: (offset: number) => void;
+}
+
+const FiltersModal = ({
+  closing,
+  initialLanguageScrollOffset = 0,
+  onLanguageScrollOffsetChange,
+}: FiltersModalProps) => {
   const { theme, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
   const { showFilterMenu, searchData, setSearchData, clearFilters } =
     useGenericTempState();
   const dialogFocus = useDialogFocus(() => showFilterMenu(false));
   const { ompOnly, nonEmpty, unpassworded, notFull, languages } = searchData;
+  const languageScrollRef = useRef<ScrollView>(null);
+  const savedScrollOffset = useRef(initialLanguageScrollOffset);
+
+  useLayoutEffect(() => {
+    if (savedScrollOffset.current <= 0) return;
+    languageScrollRef.current?.scrollTo({
+      y: savedScrollOffset.current,
+      animated: false,
+    });
+  }, []);
+
+  const rememberLanguageScroll = (
+    event: NativeSyntheticEvent<NativeScrollEvent>
+  ) => {
+    onLanguageScrollOffsetChange?.(event.nativeEvent.contentOffset.y);
+  };
 
   return (
     <LegacyView
@@ -102,7 +136,12 @@ const FiltersModal = ({ closing }: { closing?: boolean }) => {
           <View
             style={[styles.languageList, { backgroundColor: ui.inputFill }]}
           >
-            <ScrollView id={themeType === "dark" ? "scroll" : "scroll-light"}>
+            <ScrollView
+              ref={languageScrollRef}
+              id={themeType === "dark" ? "scroll" : "scroll-light"}
+              onScroll={rememberLanguageScroll}
+              scrollEventThrottle={16}
+            >
               {languageFilters.map((lang, index) => {
                 const selected = languages.includes(lang.name);
                 return (

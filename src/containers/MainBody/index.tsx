@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
@@ -26,6 +26,10 @@ export default function MainView() {
   const { mounted: filterMounted, closing: filterClosing } =
     useModalPresence(filterMenu);
   const scrollAnchor = useRef<{ listType: ListType; endpoint: string }>();
+  const filterLanguageScrollTop = useRef(0);
+  const rememberFilterLanguageScroll = useCallback((offset: number) => {
+    filterLanguageScrollTop.current = offset;
+  }, []);
   useListKeyboardNavigation(browser);
   const list = (
     <BrowserList key={listType} {...browser} scrollAnchor={scrollAnchor} />
@@ -67,7 +71,13 @@ export default function MainView() {
           {t("legacy_totals", summary)}
         </Text>
       </View>
-      {filterMounted && <FiltersModal closing={filterClosing} />}
+      {filterMounted && (
+        <FiltersModal
+          closing={filterClosing}
+          initialLanguageScrollOffset={filterLanguageScrollTop.current}
+          onLanguageScrollOffsetChange={rememberFilterLanguageScroll}
+        />
+      )}
     </View>
   );
 }
