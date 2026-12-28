@@ -78,7 +78,7 @@ export default function LegacyBrowser({
   } = usePersistentServers();
   const { showPrompt, setServer } = useJoinServerPrompt();
   const { nativeAppVersion, version } = useAppState();
-  const { themeType, setTheme } = useTheme();
+  const { themePreference, cycleTheme } = useTheme();
   const [dialog, setDialog] = useState<"search" | "about" | null>(null);
   const [inspector, setInspector] = useState(true);
   const [status, setStatus] = useState(true);
@@ -257,9 +257,8 @@ export default function LegacyBrowser({
         },
         { ...find, separator: true },
         {
-          label: t("legacy_dark_mode"),
-          checked: themeType === "dark",
-          run: () => setTheme(themeType === "dark" ? "light" : "dark"),
+          label: `${t("theme_color_mode")}: ${t(`theme_${themePreference}`)}`,
+          run: cycleTheme,
         },
         {
           label: t("legacy_reset_layout"),

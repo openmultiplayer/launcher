@@ -106,6 +106,7 @@ export default {
   theme_color_mode: "Način boje",
   theme_light: "Svijetlo",
   theme_dark: "Tamno",
+  theme_system: "Sistem",
   browser_select_server: "Odaberite server da vidite njegove igrače i pravila.",
   browser_no_player_list: "Lista igrača nije dostupna",
   legacy_file: "Datoteka",

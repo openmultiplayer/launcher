@@ -129,6 +129,7 @@ export default {
   theme_color_mode: "ფერის რეჟიმი",
   theme_light: "ღია",
   theme_dark: "მუქი",
+  theme_system: "სისტემა",
   browser_select_server: "მოთამაშეებისა და წესების სანახავად აირჩიეთ სერვერი.",
   browser_no_player_list: "მოთამაშეთა სია მიუწვდომელია",
   legacy_file: "ფაილი",

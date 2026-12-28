@@ -111,6 +111,7 @@ export default {
   theme_color_mode: "Színmód",
   theme_light: "Világos",
   theme_dark: "Sötét",
+  theme_system: "Rendszer",
   browser_select_server:
     "Válassz egy szervert a játékosok és a szabályok megtekintéséhez.",
   browser_no_player_list: "A játékoslista nem érhető el",

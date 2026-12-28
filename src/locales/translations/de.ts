@@ -108,6 +108,7 @@ export default {
   theme_color_mode: "Farbmodus",
   theme_light: "Hell",
   theme_dark: "Dunkel",
+  theme_system: "System",
   browser_select_server:
     "Wähle einen Server aus, um Spieler und Regeln zu sehen.",
   browser_no_player_list: "Spielerliste nicht verfügbar",

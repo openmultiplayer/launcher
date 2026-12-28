@@ -132,6 +132,7 @@ export default {
   theme_color_mode: "Цветови режим",
   theme_light: "Светъл",
   theme_dark: "Тъмен",
+  theme_system: "Системен",
   browser_select_server:
     "Изберете сървър, за да видите играчите и правилата му.",
   browser_no_player_list: "Списъкът с играчи не е наличен",

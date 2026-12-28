@@ -134,6 +134,7 @@ export default {
   theme_color_mode: "Mode ng kulay",
   theme_light: "Maliwanag",
   theme_dark: "Madilim",
+  theme_system: "Sistema",
   browser_select_server:
     "Pumili ng server para makita ang mga manlalaro at patakaran nito.",
   browser_no_player_list: "Hindi available ang listahan ng mga manlalaro",

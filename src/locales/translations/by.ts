@@ -100,6 +100,7 @@ export default {
   theme_color_mode: "Каляровы рэжым",
   theme_light: "Светлы",
   theme_dark: "Цёмны",
+  theme_system: "Сістэмны",
   browser_select_server: "Выберыце сервер, каб убачыць яго гульцоў і правілы.",
   browser_no_player_list: "Спіс гульцоў недаступны",
   legacy_file: "Файл",

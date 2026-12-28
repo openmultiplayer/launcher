@@ -98,6 +98,7 @@ export default {
   theme_color_mode: "Barevný režim",
   theme_light: "Světlý",
   theme_dark: "Tmavý",
+  theme_system: "Systém",
   browser_select_server: "Vyberte server a zobrazte jeho hráče a pravidla.",
   browser_no_player_list: "Seznam hráčů není dostupný",
   legacy_file: "Soubor",

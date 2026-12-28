@@ -109,6 +109,7 @@ export default {
   theme_color_mode: "Tryb kolorów",
   theme_light: "Jasny",
   theme_dark: "Ciemny",
+  theme_system: "System",
   browser_select_server: "Wybierz serwer, aby zobaczyć jego graczy i reguły.",
   browser_no_player_list: "Lista graczy jest niedostępna",
   legacy_file: "Plik",

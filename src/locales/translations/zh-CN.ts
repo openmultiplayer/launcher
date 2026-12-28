@@ -119,6 +119,7 @@ export default {
   theme_color_mode: "配色模式",
   theme_light: "浅色",
   theme_dark: "深色",
+  theme_system: "跟随系统",
   browser_select_server: "选择服务器以查看玩家和规则。",
   browser_no_player_list: "玩家列表不可用",
   legacy_file: "文件",

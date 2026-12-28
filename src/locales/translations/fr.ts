@@ -134,6 +134,7 @@ export default {
   theme_color_mode: "Mode de couleur",
   theme_light: "Clair",
   theme_dark: "Sombre",
+  theme_system: "Système",
   browser_select_server:
     "Sélectionnez un serveur pour afficher ses joueurs et ses règles.",
   browser_no_player_list: "Liste des joueurs indisponible",

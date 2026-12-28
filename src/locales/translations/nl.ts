@@ -127,6 +127,7 @@ export default {
   theme_color_mode: "Kleurmodus",
   theme_light: "Licht",
   theme_dark: "Donker",
+  theme_system: "Systeem",
   browser_select_server:
     "Selecteer een server om de spelers en regels te zien.",
   browser_no_player_list: "Spelerslijst niet beschikbaar",

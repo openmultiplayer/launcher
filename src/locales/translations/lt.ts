@@ -131,6 +131,7 @@ export default {
   theme_color_mode: "Spalvų režimas",
   theme_light: "Šviesus",
   theme_dark: "Tamsus",
+  theme_system: "Sistema",
   browser_select_server:
     "Pasirinkite serverį, kad matytumėte jo žaidėjus ir taisykles.",
   browser_no_player_list: "Žaidėjų sąrašas nepasiekiamas",

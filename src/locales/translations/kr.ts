@@ -125,6 +125,7 @@ export default {
   theme_color_mode: "색상 모드",
   theme_light: "밝게",
   theme_dark: "어둡게",
+  theme_system: "시스템",
   browser_select_server: "서버를 선택하면 플레이어와 규칙을 볼 수 있습니다.",
   browser_no_player_list: "플레이어 목록을 사용할 수 없습니다",
   legacy_file: "파일",

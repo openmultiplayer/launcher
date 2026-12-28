@@ -132,6 +132,7 @@ export default {
   theme_color_mode: "Գունային ռեժիմ",
   theme_light: "Բաց",
   theme_dark: "Մուգ",
+  theme_system: "Համակարգ",
   browser_select_server:
     "Ընտրեք սերվերը՝ խաղացողների ցանկը և կանոնները տեսնելու համար։",
   browser_no_player_list: "Խաղացողների ցանկը հասանելի չէ",

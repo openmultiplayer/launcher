@@ -104,6 +104,7 @@ export default {
   theme_color_mode: "Режим кольору",
   theme_light: "Світлий",
   theme_dark: "Темний",
+  theme_system: "Системний",
   browser_select_server:
     "Виберіть сервер, щоб переглянути його гравців і правила.",
   browser_no_player_list: "Список гравців недоступний",

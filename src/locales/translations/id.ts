@@ -110,6 +110,7 @@ export default {
   theme_color_mode: "Mode warna",
   theme_light: "Terang",
   theme_dark: "Gelap",
+  theme_system: "Sistem",
   browser_select_server: "Pilih server untuk melihat pemain dan aturannya.",
   browser_no_player_list: "Daftar pemain tidak tersedia",
   legacy_file: "Berkas",

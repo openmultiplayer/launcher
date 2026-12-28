@@ -131,6 +131,7 @@ export default {
   theme_color_mode: "Väritila",
   theme_light: "Vaalea",
   theme_dark: "Tumma",
+  theme_system: "Järjestelmä",
   browser_select_server: "Valitse palvelin, niin näet sen pelaajat ja säännöt.",
   browser_no_player_list: "Pelaajaluettelo ei ole saatavilla",
   legacy_file: "Tiedosto",

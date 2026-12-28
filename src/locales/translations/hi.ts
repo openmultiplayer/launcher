@@ -83,6 +83,7 @@ export default {
   theme_color_mode: "रंग मोड",
   theme_light: "हल्का",
   theme_dark: "गहरा",
+  theme_system: "सिस्टम",
   browser_select_server:
     "खिलाड़ियों और नियमों को देखने के लिए कोई सर्वर चुनें।",
   browser_no_player_list: "खिलाड़ियों की सूची उपलब्ध नहीं है",

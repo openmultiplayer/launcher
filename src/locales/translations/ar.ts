@@ -104,6 +104,7 @@ export default {
   theme_color_mode: "وضع الألوان",
   theme_light: "فاتح",
   theme_dark: "داكن",
+  theme_system: "النظام",
   browser_select_server: "اختر خادمًا لعرض لاعبيه وقواعده.",
   browser_no_player_list: "قائمة اللاعبين غير متاحة",
   legacy_file: "ملف",

@@ -128,6 +128,7 @@ export default {
   theme_color_mode: "Режим боја",
   theme_light: "Светло",
   theme_dark: "Тамно",
+  theme_system: "Системски",
   browser_select_server: "Изаберите сервер да бисте видели играче и правила.",
   browser_no_player_list: "Списак играча није доступан",
   legacy_file: "Датотека",

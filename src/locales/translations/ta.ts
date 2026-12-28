@@ -110,6 +110,7 @@ export default {
   theme_color_mode: "நிறப் பயன்முறை",
   theme_light: "ஒளி",
   theme_dark: "இருள்",
+  theme_system: "அமைப்பு",
   browser_select_server:
     "வீரர்களையும் விதிகளையும் பார்க்க ஒரு சேவையகத்தைத் தேர்ந்தெடுக்கவும்.",
   browser_no_player_list: "வீரர் பட்டியல் கிடைக்கவில்லை",

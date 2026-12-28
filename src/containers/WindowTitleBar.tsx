@@ -133,7 +133,7 @@ const CustomWindowTitleBarButtons = memo<CustomButtonProps>(
 
 const WindowTitleBar = memo(() => {
   const { t, i18n } = useTranslation();
-  const { theme, themeType, setTheme, isLegacy } = useTheme();
+  const { theme, themePreference, cycleTheme, isLegacy } = useTheme();
   const { show: showSettings } = useSettingsModal();
 
   const containerStyles = useMemo(
@@ -208,8 +208,8 @@ const WindowTitleBar = memo(() => {
   }, []);
 
   const handleThemeToggle = useCallback(() => {
-    setTheme(themeType === "dark" ? "light" : "dark");
-  }, [themeType, setTheme]);
+    cycleTheme();
+  }, [cycleTheme]);
 
   const handleMinimize = useCallback(() => {
     appWindow.minimize();
@@ -237,8 +237,12 @@ const WindowTitleBar = memo(() => {
 
   const themeIcon = useMemo(
     () =>
-      themeType === "dark" ? images.icons.lightTheme : images.icons.darkTheme,
-    [themeType]
+      themePreference === "light"
+        ? images.icons.lightTheme
+        : themePreference === "dark"
+          ? images.icons.darkTheme
+          : images.icons.systemTheme,
+    [themePreference]
   );
 
   const buttonTitles = useMemo(() => {
@@ -322,7 +326,7 @@ const WindowTitleBar = memo(() => {
           </View>
         )}
         <CustomWindowTitleBarButtons
-          title=""
+          title={t(`theme_${themePreference}`)}
           iconSize={21}
           image={themeIcon}
           color={theme.textSecondary}

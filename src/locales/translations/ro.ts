@@ -85,6 +85,7 @@ export default {
   theme_color_mode: "Mod de culoare",
   theme_light: "Deschis",
   theme_dark: "Întunecat",
+  theme_system: "Sistem",
   browser_select_server:
     "Alege un server pentru a vedea jucătorii și regulile sale.",
   browser_no_player_list: "Lista jucătorilor nu este disponibilă",

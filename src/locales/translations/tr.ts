@@ -109,6 +109,7 @@ export default {
   theme_color_mode: "Renk modu",
   theme_light: "Açık",
   theme_dark: "Koyu",
+  theme_system: "Sistem",
   browser_select_server:
     "Oyuncuları ve kuralları görmek için bir sunucu seçin.",
   browser_no_player_list: "Oyuncu listesi mevcut değil",

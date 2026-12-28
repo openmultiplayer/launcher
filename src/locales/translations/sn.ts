@@ -104,6 +104,7 @@ export default {
   theme_color_mode: "رنگن جو موڊ",
   theme_light: "روشن",
   theme_dark: "اونداهو",
+  theme_system: "سسٽم",
   browser_select_server: "رانديگرن ۽ قاعدن کي ڏسڻ لاءِ سرور چونڊيو.",
   browser_no_player_list: "رانديگرن جي فهرست دستياب ناهي",
   legacy_file: "فائل",

@@ -130,6 +130,7 @@ export default {
   theme_color_mode: "Цветовой режим",
   theme_light: "Светлый",
   theme_dark: "Тёмный",
+  theme_system: "Системный",
   browser_select_server:
     "Выберите сервер, чтобы увидеть его игроков и правила.",
   browser_no_player_list: "Список игроков недоступен",
