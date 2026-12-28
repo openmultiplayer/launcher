@@ -183,4 +183,7 @@ export default {
   settings_model_cache_folder_label: "მოდელების ქეშის საქაღალდე",
   settings_model_cache_folder_error:
     "მოდელების ქეშის საქაღალდის განახლება ვერ მოხერხდა",
+  settings_reset_application_data_confirmation_title: "აპლიკაციის მონაცემების დარესეტება?",
+  settings_reset_application_data_confirmation_description: "ყველა ლაუნჩერის პარამეტრი და სერვერების სია წაიშლება. ამ მოქმედების გაუქმება შეუძლებელია.",
+  reset: "დარესეტება",
 };

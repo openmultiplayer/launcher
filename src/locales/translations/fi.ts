@@ -296,4 +296,7 @@ export default {
     "Pelin mukautettua suoritustiedostoa ei löydy!",
   unable_to_find_custom_game_exe_description:
     "Määritettyä suoritustiedostoa ei löydy GTA: San Andreasin kansiosta. Tarkista tiedoston nimi kohdasta Asetukset → Lisäasetukset.",
+  settings_reset_application_data_confirmation_title: "Nollataanko sovellustiedot?",
+  settings_reset_application_data_confirmation_description: "Kaikki käynnistimen asetukset ja palvelinluettelot poistetaan. Tätä toimintoa ei voi peruuttaa.",
+  reset: "Nollaa",
 };

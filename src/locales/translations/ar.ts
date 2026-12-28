@@ -186,4 +186,7 @@ export default {
     "الخوادم: {{servers}} · اللاعبون: {{players}} · إجمالي الأماكن: {{slots}}",
   legacy_totals_zero:
     "الخوادم: {{servers}} · اللاعبون: {{players}} · إجمالي الأماكن: {{slots}}",
+  settings_reset_application_data_confirmation_title: "إعادة ضبط بيانات التطبيق؟",
+  settings_reset_application_data_confirmation_description: "سيتم مسح جميع إعدادات التطبيق وقوائم الخوادم. لا يمكن التراجع عن هذا الإجراء.",
+  reset: "إعادة ضبط",
 };

@@ -144,6 +144,7 @@ const WindowTitleBar = memo(() => {
         flexDirection: "row" as const,
         justifyContent: "space-between" as const,
         alignItems: "center" as const,
+        userSelect: "none" as const,
         paddingTop: 9,
         paddingHorizontal: defaultSize.gutter,
         paddingBottom: 8,

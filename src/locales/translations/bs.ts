@@ -184,4 +184,7 @@ export default {
     "Navedena izvršna datoteka nije pronađena u mapi GTA: San Andreas. Provjerite naziv u Postavke → Napredno.",
   legacy_totals_few:
     "Serveri: {{servers}} · Igrači: {{players}} · Ukupno mjesta: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Restartovati podatke aplikacije?",
+  settings_reset_application_data_confirmation_description: "Sve postavke pokretača i liste servera bit će izbrisane. Ova radnja se ne može poništiti.",
+  reset: "Restartuj",
 };

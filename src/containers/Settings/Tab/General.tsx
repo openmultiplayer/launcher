@@ -6,6 +6,7 @@ import Text from "../../../components/Text";
 import { defaultDialogStyles } from "../../../components/defaultDialogStyles";
 import { defaultAppearance } from "../../../constants/defaultAppearance";
 import { useAppState } from "../../../states/app";
+import { useMessageBox } from "../../../states/messageModal";
 import { usePersistentServers } from "../../../states/servers";
 import { useSettings } from "../../../states/settings";
 import { useTheme } from "../../../states/theme";
@@ -25,6 +26,7 @@ const General = () => {
   };
   const { gtasaPath, setGTASAPath, setNickName } = useSettings();
   const { updateInfo, version } = useAppState();
+  const showMessageBox = useMessageBox((state) => state.showMessageBox);
 
   const selectPath = async () => {
     const selected: string = (await open({
@@ -208,11 +210,30 @@ const General = () => {
             ? [styles.resetButton, { backgroundColor: "red" }]
             : styles.defaultResetButton,
         ]}
-        onPress={() => {
-          stateStorage.clear();
-          localStorage.clear();
-          window.location.reload();
-        }}
+        onPress={() =>
+          showMessageBox({
+            title: t(
+              "settings_reset_application_data_confirmation_title"
+            ),
+            description: t(
+              "settings_reset_application_data_confirmation_description"
+            ),
+            buttons: [
+              {
+                title: t("cancel"),
+                onPress: () => {},
+              },
+              {
+                title: t("reset"),
+                onPress: () => {
+                  stateStorage.clear();
+                  localStorage.clear();
+                  window.location.reload();
+                },
+              },
+            ],
+          })
+        }
       >
         <Text
           semibold

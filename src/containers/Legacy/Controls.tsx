@@ -57,7 +57,7 @@ export function LegacyIcon({
   disabled?: boolean;
 }) {
   const dark = useTheme((state) => state.themeType === "dark");
-  const pixelated = src.includes("icons/legacy/");
+  const pixelated = src.includes("icons/legacy/") && !src.endsWith(".svg");
   const iconSize = command && pixelated ? 16 : size;
   const filter = disabled
     ? "grayscale(1)"

@@ -187,4 +187,7 @@ export default {
   settings_model_cache_folder_label: "Папка за кеша на моделите",
   settings_model_cache_folder_error:
     "Папката за кеша на моделите не можа да бъде обновена",
+  settings_reset_application_data_confirmation_title: "Нулиране на данните на приложението?",
+  settings_reset_application_data_confirmation_description: "Всички настройки на стартера и списъците със сървъри ще бъдат изчистени. Това действие е необратимо.",
+  reset: "Нулиране",
 };

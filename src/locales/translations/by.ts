@@ -183,4 +183,7 @@ export default {
     "Серверы: {{servers}} · Гульцы: {{players}} · Усяго месцаў: {{slots}}",
   legacy_totals_many:
     "Серверы: {{servers}} · Гульцы: {{players}} · Усяго месцаў: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Скінуць даныя прыкладання?",
+  settings_reset_application_data_confirmation_description: "Усе налады лаўнчара і спісы сервераў будуць ачышчаны. Гэта дзеянне нельга скасаваць.",
+  reset: "Скінуць",
 };

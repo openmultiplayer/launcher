@@ -113,6 +113,11 @@ export default {
   settings_import_samp_favorite_list: "Import favorite list from SA-MP data",
   settings_reset_application_data:
     "Reset application data (clears settings and lists)",
+  settings_reset_application_data_confirmation_title:
+    "Reset application data?",
+  settings_reset_application_data_confirmation_description:
+    "All launcher settings and server lists will be cleared. This action cannot be undone.",
+  reset: "Reset",
   settings_new_update_available: "⚠ New Update Available. Click to Download! ⚠",
   settings_credits_made_by: "Made with ❤️ by",
   settings_credits_view_source_on_github: "View source code on GitHub",

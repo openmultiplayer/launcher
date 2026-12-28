@@ -184,4 +184,7 @@ export default {
     "Servery: {{servers}} · Hráči: {{players}} · Míst celkem: {{slots}}",
   legacy_totals_many:
     "Servery: {{servers}} · Hráči: {{players}} · Míst celkem: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Resetovat data aplikace?",
+  settings_reset_application_data_confirmation_description: "Všechna nastavení spouštěče a seznamy serverů budou vymazány. Tuto akci nelze vrátit zpět.",
+  reset: "Resetovat",
 };

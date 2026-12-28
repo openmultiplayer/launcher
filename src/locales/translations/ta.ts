@@ -194,4 +194,7 @@ export default {
     "தனிப்பயன் விளையாட்டு இயக்கக் கோப்பு கிடைக்கவில்லை",
   unable_to_find_custom_game_exe_description:
     "குறிப்பிட்ட இயக்கக் கோப்பு GTA: San Andreas கோப்புறையில் கிடைக்கவில்லை. அமைப்புகள் → மேம்பட்டவை பகுதியில் அதன் பெயரைச் சரிபார்க்கவும்.",
+  settings_reset_application_data_confirmation_title: "பயன்பாட்டுத் தரவை மீட்டமைக்கவா?",
+  settings_reset_application_data_confirmation_description: "அனைத்து லாஞ்சர் அமைப்புகளும் சேவையகப் பட்டியல்களும் அழிக்கப்படும். இந்தச் செயலைத் திரும்பப் பெற முடியாது.",
+  reset: "மீட்டமை",
 };

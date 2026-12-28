@@ -194,4 +194,7 @@ export default {
     "No se pudo actualizar la carpeta de caché de modelos",
   legacy_totals_many:
     "Servidores: {{servers}} · Jugadores: {{players}} · Plazas totales: {{slots}}",
+  settings_reset_application_data_confirmation_title: "¿Restablecer datos de la aplicación?",
+  settings_reset_application_data_confirmation_description: "Se borrarán todas las configuraciones del lanzador y las listas de servidores. Esta acción no se puede deshacer.",
+  reset: "Restablecer",
 };

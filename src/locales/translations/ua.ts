@@ -184,4 +184,7 @@ export default {
     "Сервери: {{servers}} · Гравці: {{players}} · Усього місць: {{slots}}",
   legacy_totals_many:
     "Сервери: {{servers}} · Гравці: {{players}} · Усього місць: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Скинути дані програми?",
+  settings_reset_application_data_confirmation_description: "Усі налаштування лаунчера та списки серверів буде очищено. Цю дію неможливо скасувати.",
+  reset: "Скинути",
 };

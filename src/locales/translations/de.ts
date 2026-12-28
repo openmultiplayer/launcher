@@ -188,4 +188,7 @@ export default {
     "Benutzerdefinierte Spieldatei nicht gefunden",
   unable_to_find_custom_game_exe_description:
     "Die angegebene ausführbare Datei wurde im Ordner von GTA: San Andreas nicht gefunden. Prüfe den Dateinamen unter Einstellungen → Erweitert.",
+  settings_reset_application_data_confirmation_title: "Anwendungsdaten zurücksetzen?",
+  settings_reset_application_data_confirmation_description: "Alle Launcher-Einstellungen und Serverlisten werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+  reset: "Zurücksetzen",
 };

@@ -180,4 +180,7 @@ export default {
   unable_to_find_custom_game_exe_title: "پروندهٔ اجرایی سفارشی بازی پیدا نشد",
   unable_to_find_custom_game_exe_description:
     "پروندهٔ اجرایی تعیین‌شده در پوشهٔ GTA: San Andreas پیدا نشد. نام آن را در تنظیمات ← پیشرفته بررسی کنید.",
+  settings_reset_application_data_confirmation_title: "بازنشانی داده‌های برنامه؟",
+  settings_reset_application_data_confirmation_description: "تمام تنظیمات لانچر و فهرست‌های سرور پاک می‌شوند. این عملیات قابل بازگشت نیست.",
+  reset: "بازنشانی",
 };

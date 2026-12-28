@@ -185,4 +185,7 @@ export default {
     "Az egyéni játékfuttató fájl nem található",
   unable_to_find_custom_game_exe_description:
     "A megadott futtatható fájl nem található a GTA: San Andreas mappájában. Ellenőrizd a fájl nevét a Beállítások → Speciális lapon.",
+  settings_reset_application_data_confirmation_title: "Alkalmazásadatok törlése?",
+  settings_reset_application_data_confirmation_description: "Minden indítóbeállítás és szerverlista törlődik. Ez a művelet nem vonható vissza.",
+  reset: "Törlés",
 };

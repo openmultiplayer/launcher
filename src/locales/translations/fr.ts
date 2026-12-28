@@ -197,4 +197,7 @@ export default {
     "Le fichier exécutable personnalisé est introuvable dans le dossier de GTA: San Andreas. Vérifiez le nom dans Paramètres → Avancé.",
   legacy_totals_many:
     "Serveurs : {{servers}} · Joueurs : {{players}} · Places au total : {{slots}}",
+  settings_reset_application_data_confirmation_title: "Réinitialiser les données de l'application ?",
+  settings_reset_application_data_confirmation_description: "Tous les paramètres du lanceur et les listes de serveurs seront effacés. Cette action est irréversible.",
+  reset: "Réinitialiser",
 };

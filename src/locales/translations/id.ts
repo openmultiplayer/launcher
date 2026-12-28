@@ -184,4 +184,7 @@ export default {
     "Berkas eksekusi gim khusus tidak ditemukan",
   unable_to_find_custom_game_exe_description:
     "Berkas eksekusi yang ditentukan tidak ditemukan di folder GTA: San Andreas. Periksa namanya di Pengaturan → Lanjutan.",
+  settings_reset_application_data_confirmation_title: "Reset data aplikasi?",
+  settings_reset_application_data_confirmation_description: "Semua pengaturan peluncur dan daftar server akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+  reset: "Reset",
 };

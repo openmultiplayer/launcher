@@ -76,9 +76,9 @@ const ContextMenu = memo(() => {
     [height, width, position, theme, sc]
   );
 
-  const getButtonStyle = (bgColor: string) => ({
+  const getButtonStyle = (bgColor: string, paddingLeft: number) => ({
     backgroundColor: bgColor,
-    paddingLeft: connectBtnBgCol === bgColor ? 8 : 10,
+    paddingLeft,
     paddingRight: 30,
     paddingVertical: 7,
     flexDirection: "row" as const,
@@ -209,15 +209,23 @@ const ContextMenu = memo(() => {
           onHoverIn={() => setConnectBtnBgCol(theme.primary)}
           onHoverOut={() => setConnectBtnBgCol(theme.secondary)}
           onPress={handleConnect}
-          style={getButtonStyle(connectBtnBgCol)}
+          style={getButtonStyle(connectBtnBgCol, 8)}
         >
           <Icon
             style={{ marginRight: 3 }}
             image={images.icons.play}
-            color={theme.primary}
+            color={
+              connectBtnBgCol === theme.primary ? "#FFFFFF" : theme.primary
+            }
             size={sc(23)}
           />
-          <Text semibold size={1} color={theme.textPrimary}>
+          <Text
+            semibold
+            size={1}
+            color={
+              connectBtnBgCol === theme.primary ? "#FFFFFF" : theme.textPrimary
+            }
+          >
             {t("connect")}
           </Text>
         </Pressable>
@@ -225,14 +233,18 @@ const ContextMenu = memo(() => {
           onHoverIn={() => setFavBtnBgCol(theme.primary)}
           onHoverOut={() => setFavBtnBgCol(theme.secondary)}
           onPress={handleFavoriteToggle}
-          style={getButtonStyle(favBtnBgCol)}
+          style={getButtonStyle(favBtnBgCol, 10)}
         >
           <Icon
             style={{ marginRight: 5 }}
             image={favorited ? images.icons.unfavorite : images.icons.favorite}
             size={sc(17)}
           />
-          <Text semibold size={1} color={theme.textPrimary}>
+          <Text
+            semibold
+            size={1}
+            color={favBtnBgCol === theme.primary ? "#FFFFFF" : theme.textPrimary}
+          >
             {favorited ? t("remove_from_favorites") : t("add_to_favorites")}
           </Text>
         </Pressable>
@@ -240,14 +252,18 @@ const ContextMenu = memo(() => {
           onHoverIn={() => setCpyBtnBgCol(theme.primary)}
           onHoverOut={() => setCpyBtnBgCol(theme.secondary)}
           onPress={handleCopyInfo}
-          style={getButtonStyle(cpyBtnBgCol)}
+          style={getButtonStyle(cpyBtnBgCol, 10)}
         >
           <Icon
             style={{ marginRight: 5 }}
             image={images.icons.copy}
             size={sc(17)}
           />
-          <Text semibold size={1} color={theme.textPrimary}>
+          <Text
+            semibold
+            size={1}
+            color={cpyBtnBgCol === theme.primary ? "#FFFFFF" : theme.textPrimary}
+          >
             {t("copy_server_info")}
           </Text>
         </Pressable>

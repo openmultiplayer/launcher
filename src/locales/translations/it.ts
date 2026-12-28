@@ -190,4 +190,7 @@ export default {
     "Impossibile aggiornare la cartella della cache dei modelli",
   legacy_totals_many:
     "Server: {{servers}} · Giocatori: {{players}} · Posti totali: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Ripristinare i dati dell'applicazione?",
+  settings_reset_application_data_confirmation_description: "Tutte le impostazioni del launcher e gli elenchi dei server verranno cancellati. Questa azione non può essere annullata.",
+  reset: "Ripristina",
 };

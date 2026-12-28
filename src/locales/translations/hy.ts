@@ -187,4 +187,7 @@ export default {
   settings_model_cache_folder_label: "Մոդելների քեշի պանակ",
   settings_model_cache_folder_error:
     "Չհաջողվեց թարմացնել մոդելների քեշի պանակը",
+  settings_reset_application_data_confirmation_title: "Վերականգնե՞լ հավելվածի տվյալները",
+  settings_reset_application_data_confirmation_description: "Բոլոր գործարկիչի կարգավորումները և սերվերների ցանկերը կջնջվեն։ Այս գործողությունը հնարավոր չէ հետարկել։",
+  reset: "Վերականգնել",
 };

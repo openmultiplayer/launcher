@@ -178,4 +178,7 @@ export default {
   unable_to_find_custom_game_exe_title: "راند جي ڪسٽم هلائڻ واري فائل نه ملي",
   unable_to_find_custom_game_exe_description:
     "ڄاڻايل هلائڻ واري فائل GTA: San Andreas جي فولڊر ۾ نه ملي. سيٽنگ → وڌيڪ سيٽنگون ۾ فائل جو نالو جانچيو.",
+  settings_reset_application_data_confirmation_title: "ايپ جي ڊيٽا ري سيٽ ڪريو؟",
+  settings_reset_application_data_confirmation_description: "سموريون لانچر سيٽنگون ۽ سرور لسٽون ڊاھيون وينديون. هي عمل واپس نٿو ڪري سگھجي.",
+  reset: "ري سيٽ ڪريو",
 };

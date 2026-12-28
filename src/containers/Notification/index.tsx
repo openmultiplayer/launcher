@@ -20,6 +20,7 @@ const Notification = memo(() => {
   const { theme, themeType, isLegacy } = useTheme();
   const ui = defaultAppearance[themeType];
   const surface = isLegacy ? theme.primary : ui.dialogSurface;
+  const legacyLight = isLegacy && themeType === "light";
   const {
     visible,
     title,
@@ -50,19 +51,27 @@ const Notification = memo(() => {
 
   // Handle notification auto-hide
   useEffect(() => {
-    if (visible && title.length > 0) {
-      clearTimers();
+    if (!visible || !title.length) return;
 
-      timers.current.autoHide = setTimeout(() => {
-        slideDown();
-        timers.current.slideDown = setTimeout(() => {
-          deleteNotification();
-        }, SLIDE_DOWN_DELAY);
-      }, NOTIFICATION_DISPLAY_TIME);
-    }
+    clearTimers();
+    timers.current.autoHide = setTimeout(() => {
+      timers.current.autoHide = null;
+      slideDown();
+      timers.current.slideDown = setTimeout(() => {
+        timers.current.slideDown = null;
+        deleteNotification();
+      }, SLIDE_DOWN_DELAY);
+    }, NOTIFICATION_DISPLAY_TIME);
 
-    return clearTimers;
-  }, [visible, title.length, slideDown, deleteNotification, clearTimers]);
+    return () => {
+      if (timers.current.autoHide) {
+        clearTimeout(timers.current.autoHide);
+        timers.current.autoHide = null;
+      }
+    };
+  }, [visible, title, slideDown, deleteNotification, clearTimers]);
+
+  useEffect(() => clearTimers, [clearTimers]);
 
   // Handle manual close
   const handleClose = useCallback(() => {
@@ -129,7 +138,13 @@ const Notification = memo(() => {
           <Text
             semibold
             size={2}
-            color={isLegacy ? theme.textPrimary : ui.accent}
+            color={
+              isLegacy
+                ? legacyLight
+                  ? theme.secondary
+                  : theme.textPrimary
+                : ui.accent
+            }
             numberOfLines={2}
             style={styles.titleText}
           >
@@ -143,7 +158,10 @@ const Notification = memo(() => {
               accessibilityRole="button"
               accessibilityLabel="Close notification"
             >
-              <Text size={1} color={theme.textSecondary}>
+              <Text
+                size={1}
+                color={legacyLight ? theme.secondary : theme.textSecondary}
+              >
                 ✕
               </Text>
             </Pressable>
@@ -153,7 +171,7 @@ const Notification = memo(() => {
           <Text
             semibold
             numberOfLines={3}
-            color={theme.textSecondary}
+            color={legacyLight ? theme.secondary : theme.textSecondary}
             style={styles.description}
           >
             {description}

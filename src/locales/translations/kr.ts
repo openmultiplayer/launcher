@@ -178,4 +178,7 @@ export default {
   legacy_save: "저장",
   settings_model_cache_folder_label: "모델 캐시 폴더",
   settings_model_cache_folder_error: "모델 캐시 폴더를 업데이트할 수 없습니다",
+  settings_reset_application_data_confirmation_title: "애플리케이션 데이터를 초기화할까요?",
+  settings_reset_application_data_confirmation_description: "모든 런처 설정과 서버 목록이 지워집니다. 이 작업은 되돌릴 수 없습니다.",
+  reset: "초기화",
 };

@@ -192,4 +192,7 @@ export default {
     "Fișierul executabil indicat nu a fost găsit în folderul GTA: San Andreas. Verifică numele său în Setări → Avansat.",
   legacy_totals_few:
     "Servere: {{servers}} · Jucători: {{players}} · Locuri totale: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Resetezi datele aplicației?",
+  settings_reset_application_data_confirmation_description: "Toate setările lansatorului și listele de servere vor fi șterse. Această acțiune nu poate fi anulată.",
+  reset: "Resetează",
 };

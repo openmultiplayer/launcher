@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { LegacyButton, LegacyIcon, LegacyText } from "./Controls";
 import { LegacyView, legacyColor as color, webStyle } from "./styles";
@@ -64,10 +64,6 @@ export const LegacyMenuItem = forwardRef<
         width: "100%",
         textAlign: "start",
         gap: 4,
-        ...(command.separator && {
-          borderTopColor: color.softEdge,
-          marginTop: 3,
-        }),
       }}
       hoverStyle={menuHover}
       onClick={onClick ?? command.run}
@@ -216,16 +212,20 @@ export default function MenuBar({
           </LegacyButton>
           {index === active && (
             <LegacyMenuPopup label={label} style={styles.dropDown}>
-              {commands.map((command) => (
-                <LegacyMenuItem
-                  key={command.label}
-                  command={command}
-                  onClick={() => {
-                    roots.current[index]?.focus();
-                    setActive(-1);
-                    command.run();
-                  }}
-                />
+              {commands.map((command, commandIndex) => (
+                <Fragment key={command.label}>
+                  {commandIndex > 0 && command.separator && (
+                    <LegacyView role="separator" style={styles.menuSeparator} />
+                  )}
+                  <LegacyMenuItem
+                    command={command}
+                    onClick={() => {
+                      roots.current[index]?.focus();
+                      setActive(-1);
+                      command.run();
+                    }}
+                  />
+                </Fragment>
               ))}
             </LegacyMenuPopup>
           )}
@@ -259,5 +259,11 @@ const styles = StyleSheet.create({
     boxShadow: "0 6px 16px #211a3260",
     zIndex: 10,
   }),
+  menuSeparator: {
+    height: 1,
+    marginVertical: 3,
+    marginHorizontal: 4,
+    backgroundColor: color.softEdge,
+  },
   dropDown: { top: "100%", marginTop: 2, start: 0 },
 });

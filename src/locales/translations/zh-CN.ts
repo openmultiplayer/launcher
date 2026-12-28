@@ -52,6 +52,10 @@ export default {
     "从 SA-MP 设置中导入昵称和 gtasa 路径",
   settings_import_samp_favorite_list: "从 SA-MP 数据中导入收藏夹列表",
   settings_reset_application_data: "重置应用数据 (清空设置和列表)",
+  settings_reset_application_data_confirmation_title: "重置应用数据？",
+  settings_reset_application_data_confirmation_description:
+    "将清空所有启动器设置和服务器列表，且无法恢复。",
+  reset: "重置",
   settings_new_update_available: "⚠ 新更新可用. 点击下载! ⚠",
   settings_credits_made_by: "用❤️制造 by",
   settings_credits_view_source_on_github: "在 GitHub 上查看源码",

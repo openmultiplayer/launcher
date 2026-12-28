@@ -192,4 +192,7 @@ export default {
     "Serveriai: {{servers}} · Žaidėjai: {{players}} · Iš viso vietų: {{slots}}",
   legacy_totals_many:
     "Serveriai: {{servers}} · Žaidėjai: {{players}} · Iš viso vietų: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Iš naujo nustatyti programos duomenis?",
+  settings_reset_application_data_confirmation_description: "Visi paleidiklio nustatymai ir serverių sąrašai bus ištrinti. Šio veiksmo atšaukti negalima.",
+  reset: "Atstatyti",
 };

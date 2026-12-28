@@ -184,4 +184,7 @@ export default {
     "Özel oyun çalıştırılabilir dosyası bulunamadı",
   unable_to_find_custom_game_exe_description:
     "Belirtilen çalıştırılabilir dosya GTA: San Andreas klasöründe bulunamadı. Ayarlar → Gelişmiş bölümünden dosya adını kontrol edin.",
+  settings_reset_application_data_confirmation_title: "Uygulama verileri sıfırlansın mı?",
+  settings_reset_application_data_confirmation_description: "Tüm başlatıcı ayarları ve sunucu listeleri silinecek. Bu işlem geri alınamaz.",
+  reset: "Sıfırla",
 };
