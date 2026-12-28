@@ -195,4 +195,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Resetezi datele aplicației?",
   settings_reset_application_data_confirmation_description: "Toate setările lansatorului și listele de servere vor fi șterse. Această acțiune nu poate fi anulată.",
   reset: "Resetează",
+  show_password: "Afișează parola",
+  hide_password: "Ascunde parola",
 };

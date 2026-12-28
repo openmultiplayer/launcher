@@ -176,4 +176,6 @@ export default {
   legacy_save: "儲存",
   settings_model_cache_folder_label: "模型快取資料夾",
   settings_model_cache_folder_error: "無法更新模型快取資料夾",
+  show_password: "顯示密碼",
+  hide_password: "隱藏密碼",
 };

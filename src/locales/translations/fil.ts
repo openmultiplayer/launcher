@@ -195,4 +195,6 @@ export default {
   settings_reset_application_data_confirmation_title: "I-reset ang data ng aplikasyon?",
   settings_reset_application_data_confirmation_description: "Buburahin ang lahat ng setting ng launcher at listahan ng server. Hindi na mababawi pa ang aksiyong ito.",
   reset: "I-reset",
+  show_password: "Ipakita ang password",
+  hide_password: "Itago ang password",
 };

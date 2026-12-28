@@ -191,4 +191,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Anwendungsdaten zurücksetzen?",
   settings_reset_application_data_confirmation_description: "Alle Launcher-Einstellungen und Serverlisten werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
   reset: "Zurücksetzen",
+  show_password: "Passwort anzeigen",
+  hide_password: "Passwort ausblenden",
 };

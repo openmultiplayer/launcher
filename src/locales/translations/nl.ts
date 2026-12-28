@@ -192,4 +192,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Applicatiegegevens resetten?",
   settings_reset_application_data_confirmation_description: "Alle launcherinstellingen en serverlijsten worden gewist. Deze actie kan niet ongedaan worden gemaakt.",
   reset: "Resetten",
+  show_password: "Wachtwoord tonen",
+  hide_password: "Wachtwoord verbergen",
 };

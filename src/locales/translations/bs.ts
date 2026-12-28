@@ -187,4 +187,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Restartovati podatke aplikacije?",
   settings_reset_application_data_confirmation_description: "Sve postavke pokretača i liste servera bit će izbrisane. Ova radnja se ne može poništiti.",
   reset: "Restartuj",
+  show_password: "Prikaži lozinku",
+  hide_password: "Sakrij lozinku",
 };

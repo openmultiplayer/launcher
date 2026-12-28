@@ -187,4 +187,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Uygulama verileri sıfırlansın mı?",
   settings_reset_application_data_confirmation_description: "Tüm başlatıcı ayarları ve sunucu listeleri silinecek. Bu işlem geri alınamaz.",
   reset: "Sıfırla",
+  show_password: "Parolayı göster",
+  hide_password: "Parolayı gizle",
 };

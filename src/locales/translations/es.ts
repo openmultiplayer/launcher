@@ -197,4 +197,6 @@ export default {
   settings_reset_application_data_confirmation_title: "¿Restablecer datos de la aplicación?",
   settings_reset_application_data_confirmation_description: "Se borrarán todas las configuraciones del lanzador y las listas de servidores. Esta acción no se puede deshacer.",
   reset: "Restablecer",
+  show_password: "Mostrar contraseña",
+  hide_password: "Ocultar contraseña",
 };

@@ -299,4 +299,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Nollataanko sovellustiedot?",
   settings_reset_application_data_confirmation_description: "Kaikki käynnistimen asetukset ja palvelinluettelot poistetaan. Tätä toimintoa ei voi peruuttaa.",
   reset: "Nollaa",
+  show_password: "Näytä salasana",
+  hide_password: "Piilota salasana",
 };

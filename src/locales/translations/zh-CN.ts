@@ -176,4 +176,6 @@ export default {
   legacy_save: "保存",
   settings_model_cache_folder_label: "模型缓存文件夹",
   settings_model_cache_folder_error: "无法更新模型缓存文件夹",
+  show_password: "显示密码",
+  hide_password: "隐藏密码",
 };

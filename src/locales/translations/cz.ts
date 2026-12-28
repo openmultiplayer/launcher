@@ -187,4 +187,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Resetovat data aplikace?",
   settings_reset_application_data_confirmation_description: "Všechna nastavení spouštěče a seznamy serverů budou vymazány. Tuto akci nelze vrátit zpět.",
   reset: "Resetovat",
+  show_password: "Zobrazit heslo",
+  hide_password: "Skrýt heslo",
 };

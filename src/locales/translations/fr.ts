@@ -200,4 +200,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Réinitialiser les données de l'application ?",
   settings_reset_application_data_confirmation_description: "Tous les paramètres du lanceur et les listes de serveurs seront effacés. Cette action est irréversible.",
   reset: "Réinitialiser",
+  show_password: "Afficher le mot de passe",
+  hide_password: "Masquer le mot de passe",
 };

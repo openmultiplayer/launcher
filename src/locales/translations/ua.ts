@@ -187,4 +187,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Скинути дані програми?",
   settings_reset_application_data_confirmation_description: "Усі налаштування лаунчера та списки серверів буде очищено. Цю дію неможливо скасувати.",
   reset: "Скинути",
+  show_password: "Показать пароль",
+  hide_password: "Приховати пароль",
 };

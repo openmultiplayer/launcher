@@ -197,4 +197,6 @@ export default {
   settings_reset_application_data_confirmation_title: "பயன்பாட்டுத் தரவை மீட்டமைக்கவா?",
   settings_reset_application_data_confirmation_description: "அனைத்து லாஞ்சர் அமைப்புகளும் சேவையகப் பட்டியல்களும் அழிக்கப்படும். இந்தச் செயலைத் திரும்பப் பெற முடியாது.",
   reset: "மீட்டமை",
+  show_password: "கடவுச்சொல்லைக் காட்டு",
+  hide_password: "கடவுச்சொல்லை மறைக்கவும்",
 };

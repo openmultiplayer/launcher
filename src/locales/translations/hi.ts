@@ -184,4 +184,6 @@ export default {
   settings_reset_application_data_confirmation_title: "एप्लिकेशन डेटा रीसेट करें?",
   settings_reset_application_data_confirmation_description: "सभी लॉन्चर सेटिंग्स और सर्वर सूचियाँ साफ़ कर दी जाएँगी। यह कार्रवाई वापस नहीं ली जा सकती।",
   reset: "रीसेट करें",
+  show_password: "पासवर्ड दिखाएँ",
+  hide_password: "पासवर्ड छिपाएँ",
 };

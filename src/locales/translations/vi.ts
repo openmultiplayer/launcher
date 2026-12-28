@@ -185,4 +185,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Đặt lại dữ liệu ứng dụng?",
   settings_reset_application_data_confirmation_description: "Tất cả cài đặt của trình khởi chạy và danh sách máy chủ sẽ bị xóa. Hành động này không thể hoàn tác.",
   reset: "Đặt lại",
+  show_password: "Hiện mật khẩu",
+  hide_password: "Ẩn mật khẩu",
 };

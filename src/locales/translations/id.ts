@@ -187,4 +187,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Reset data aplikasi?",
   settings_reset_application_data_confirmation_description: "Semua pengaturan peluncur dan daftar server akan dihapus. Tindakan ini tidak dapat dibatalkan.",
   reset: "Reset",
+  show_password: "Tampilkan kata sandi",
+  hide_password: "Sembunyikan kata sandi",
 };

@@ -190,4 +190,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Нулиране на данните на приложението?",
   settings_reset_application_data_confirmation_description: "Всички настройки на стартера и списъците със сървъри ще бъдат изчистени. Това действие е необратимо.",
   reset: "Нулиране",
+  show_password: "Покажи паролата",
+  hide_password: "Скрий паролата",
 };

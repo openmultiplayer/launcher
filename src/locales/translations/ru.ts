@@ -191,4 +191,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Сбросить данные приложения?",
   settings_reset_application_data_confirmation_description: "Все настройки лаунчера и списки серверов будут удалены. Это действие нельзя отменить.",
   reset: "Сбросить",
+  show_password: "Показать пароль",
+  hide_password: "Скрыть пароль",
 };

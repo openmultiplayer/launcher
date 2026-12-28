@@ -188,4 +188,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Alkalmazásadatok törlése?",
   settings_reset_application_data_confirmation_description: "Minden indítóbeállítás és szerverlista törlődik. Ez a művelet nem vonható vissza.",
   reset: "Törlés",
+  show_password: "Jelszó megjelenítése",
+  hide_password: "Jelszó elrejtése",
 };

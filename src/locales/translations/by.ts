@@ -186,4 +186,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Скінуць даныя прыкладання?",
   settings_reset_application_data_confirmation_description: "Усе налады лаўнчара і спісы сервераў будуць ачышчаны. Гэта дзеянне нельга скасаваць.",
   reset: "Скінуць",
+  show_password: "Паказаць пароль",
+  hide_password: "Схаваць пароль",
 };

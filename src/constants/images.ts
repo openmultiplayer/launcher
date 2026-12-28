@@ -40,5 +40,7 @@ export const images = {
     ip: "icons/ip.svg",
     mode: "icons/mode.svg",
     discord: "icons/discord.svg",
+    eye: "icons/eye.svg",
+    eyeOff: "icons/eye_off.svg",
   },
 };

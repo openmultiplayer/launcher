@@ -189,4 +189,6 @@ export default {
   settings_reset_application_data_confirmation_title: "إعادة ضبط بيانات التطبيق؟",
   settings_reset_application_data_confirmation_description: "سيتم مسح جميع إعدادات التطبيق وقوائم الخوادم. لا يمكن التراجع عن هذا الإجراء.",
   reset: "إعادة ضبط",
+  show_password: "إظهار كلمة المرور",
+  hide_password: "إخفاء كلمة المرور",
 };

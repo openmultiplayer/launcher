@@ -181,4 +181,6 @@ export default {
   settings_reset_application_data_confirmation_title: "애플리케이션 데이터를 초기화할까요?",
   settings_reset_application_data_confirmation_description: "모든 런처 설정과 서버 목록이 지워집니다. 이 작업은 되돌릴 수 없습니다.",
   reset: "초기화",
+  show_password: "비밀번호 표시",
+  hide_password: "비밀번호 숨기기",
 };

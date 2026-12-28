@@ -190,4 +190,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Վերականգնե՞լ հավելվածի տվյալները",
   settings_reset_application_data_confirmation_description: "Բոլոր գործարկիչի կարգավորումները և սերվերների ցանկերը կջնջվեն։ Այս գործողությունը հնարավոր չէ հետարկել։",
   reset: "Վերականգնել",
+  show_password: "Ցույց տալ գաղտնաբառը",
+  hide_password: "Թաքցնել գաղտնաբառը",
 };

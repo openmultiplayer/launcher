@@ -186,4 +186,6 @@ export default {
   settings_reset_application_data_confirmation_title: "აპლიკაციის მონაცემების დარესეტება?",
   settings_reset_application_data_confirmation_description: "ყველა ლაუნჩერის პარამეტრი და სერვერების სია წაიშლება. ამ მოქმედების გაუქმება შეუძლებელია.",
   reset: "დარესეტება",
+  show_password: "პაროლის ჩვენება",
+  hide_password: "პაროლის დამალვა",
 };

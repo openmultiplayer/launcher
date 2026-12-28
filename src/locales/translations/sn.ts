@@ -181,4 +181,6 @@ export default {
   settings_reset_application_data_confirmation_title: "ايپ جي ڊيٽا ري سيٽ ڪريو؟",
   settings_reset_application_data_confirmation_description: "سموريون لانچر سيٽنگون ۽ سرور لسٽون ڊاھيون وينديون. هي عمل واپس نٿو ڪري سگھجي.",
   reset: "ري سيٽ ڪريو",
+  show_password: "پاسورڊ ڏيکاريو",
+  hide_password: "پاسورڊ لڪايو",
 };

@@ -195,4 +195,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Iš naujo nustatyti programos duomenis?",
   settings_reset_application_data_confirmation_description: "Visi paleidiklio nustatymai ir serverių sąrašai bus ištrinti. Šio veiksmo atšaukti negalima.",
   reset: "Atstatyti",
+  show_password: "Rodyti slaptažodį",
+  hide_password: "Slėpti slaptažodį",
 };

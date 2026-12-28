@@ -187,4 +187,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Ресетовати податке апликације?",
   settings_reset_application_data_confirmation_description: "Сва подешавања покретача и листе сервера биће избрисани. Ова радња се не може поништити.",
   reset: "Ресетуј",
+  show_password: "Прикажи лозинку",
+  hide_password: "Сакриј лозинку",
 };

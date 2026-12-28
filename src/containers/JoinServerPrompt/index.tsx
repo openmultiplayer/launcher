@@ -1,6 +1,13 @@
 import { fs } from "@tauri-apps/api";
 import { t } from "i18next";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Image,
   Pressable,
@@ -62,6 +69,7 @@ const JoinServerPrompt = () => {
   const { theme, themeType, isLegacy } = useTheme();
   const ui = defaultAppearance[themeType];
   const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [detectedVersion, setDetectedVersion] = useState<{
     key: string;
     version: SAMPDLLVersions;
@@ -118,6 +126,14 @@ const JoinServerPrompt = () => {
   useEffect(() => {
     setPassword(server && server.password ? server.password : "");
   }, [server]);
+
+  useEffect(() => {
+    setPasswordVisible(false);
+  }, [server, visible]);
+
+  const passwordToggleLabel = t(
+    passwordVisible ? "hide_password" : "show_password"
+  );
 
   const bannerUrl = useMemo(() => {
     if (server && server.omp) {
@@ -270,13 +286,35 @@ const JoinServerPrompt = () => {
           </View>
           {server.hasPassword && (
             <LegacyField label={t("server_join_prompt_enter_password")}>
-              <LegacyTextInput
-                dataSet={{ initialFocus: "" }}
-                secureTextEntry
-                style={legacyInput}
-                value={password}
-                onChangeText={setPassword}
-              />
+              <View style={styles.passwordField}>
+                <LegacyTextInput
+                  dataSet={{ initialFocus: "" }}
+                  accessibilityLabel={t(
+                    "server_join_prompt_enter_password"
+                  )}
+                  secureTextEntry={!passwordVisible}
+                  style={[legacyInput, legacyProperties.passwordInput]}
+                  value={password}
+                  onChangeText={setPassword}
+                />
+                <LegacyButton
+                  type="button"
+                  title={passwordToggleLabel}
+                  aria-label={passwordToggleLabel}
+                  aria-pressed={passwordVisible}
+                  style={legacyPasswordToggle}
+                  onClick={() => setPasswordVisible((visible) => !visible)}
+                >
+                  <Icon
+                    svg
+                    image={
+                      passwordVisible ? images.icons.eye : images.icons.eyeOff
+                    }
+                    size={14}
+                    color={theme.textSecondary}
+                  />
+                </LegacyButton>
+              </View>
             </LegacyField>
           )}
           <View style={legacyProperties.nickname}>
@@ -410,15 +448,44 @@ const JoinServerPrompt = () => {
               >
                 {t("server_join_prompt_enter_password")}
               </Text>
-              <TextInput
-                placeholderTextColor={theme.textPlaceholder}
-                placeholder={t(
-                  "server_join_prompt_enter_password_input_placeholder"
-                )}
-                value={password}
-                onChangeText={setPassword}
-                style={[defaultDialogStyles.input, inputColors]}
-              />
+              <View style={styles.passwordField}>
+                <TextInput
+                  accessibilityLabel={t(
+                    "server_join_prompt_enter_password"
+                  )}
+                  placeholderTextColor={theme.textPlaceholder}
+                  placeholder={t(
+                    "server_join_prompt_enter_password_input_placeholder"
+                  )}
+                  secureTextEntry={!passwordVisible}
+                  value={password}
+                  onChangeText={setPassword}
+                  style={[
+                    defaultDialogStyles.input,
+                    inputColors,
+                    styles.passwordInput,
+                  ]}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={passwordToggleLabel}
+                  aria-pressed={passwordVisible}
+                  onPress={() => setPasswordVisible((visible) => !visible)}
+                  style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
+                    styles.passwordToggle,
+                    hovered && { backgroundColor: ui.hover },
+                  ]}
+                >
+                  <Icon
+                    svg
+                    image={
+                      passwordVisible ? images.icons.eye : images.icons.eyeOff
+                    }
+                    size={16}
+                    color={theme.textSecondary}
+                  />
+                </Pressable>
+              </View>
             </View>
           )}
 
@@ -522,6 +589,18 @@ const JoinServerPrompt = () => {
 
 const styles = StyleSheet.create({
   container: { width: 376 },
+  passwordField: { position: "relative", width: "100%" },
+  passwordInput: { paddingRight: 34 },
+  passwordToggle: {
+    position: "absolute",
+    top: 3,
+    right: 3,
+    width: 28,
+    height: 28,
+    borderRadius: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   banner: {
     height: 82,
     overflow: "hidden",
@@ -566,6 +645,19 @@ const legacyPropertiesBanner = {
   borderRadius: 2,
 } as const;
 
+const legacyPasswordToggle = {
+  position: "absolute",
+  top: 1,
+  right: 1,
+  width: 22,
+  height: 22,
+  minHeight: 0,
+  padding: 0,
+  borderWidth: 0,
+  borderRadius: 3,
+  backgroundColor: "transparent",
+} satisfies CSSProperties;
+
 const legacyProperties = StyleSheet.create({
   card: {
     marginBottom: 9,
@@ -575,6 +667,7 @@ const legacyProperties = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: color.panel,
   },
+  passwordInput: { paddingRight: 26 },
   heading: {
     flexDirection: "row",
     alignItems: "center",

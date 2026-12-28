@@ -186,4 +186,6 @@ export default {
     "Unable to find custom game executable!",
   unable_to_find_custom_game_exe_description:
     "The specified custom game executable file could not be found in the GTA: San Andreas directory. Please check it in Settings -> Advance tab.",
+  show_password: "Show password",
+  hide_password: "Hide password",
 };

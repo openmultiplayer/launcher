@@ -193,4 +193,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Ripristinare i dati dell'applicazione?",
   settings_reset_application_data_confirmation_description: "Tutte le impostazioni del launcher e gli elenchi dei server verranno cancellati. Questa azione non può essere annullata.",
   reset: "Ripristina",
+  show_password: "Mostra password",
+  hide_password: "Nascondi password",
 };

@@ -183,4 +183,6 @@ export default {
   settings_reset_application_data_confirmation_title: "بازنشانی داده‌های برنامه؟",
   settings_reset_application_data_confirmation_description: "تمام تنظیمات لانچر و فهرست‌های سرور پاک می‌شوند. این عملیات قابل بازگشت نیست.",
   reset: "بازنشانی",
+  show_password: "نمایش رمز عبور",
+  hide_password: "پنهان کردن رمز عبور",
 };

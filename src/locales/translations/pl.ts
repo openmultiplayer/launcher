@@ -191,4 +191,6 @@ export default {
   settings_reset_application_data_confirmation_title: "Zresetować dane aplikacji?",
   settings_reset_application_data_confirmation_description: "Wszystkie ustawienia launchera i listy serwerów zostaną usunięte. Tej operacji nie można cofnąć.",
   reset: "Zresetuj",
+  show_password: "Pokaż hasło",
+  hide_password: "Ukryj hasło",
 };
