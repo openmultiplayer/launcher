@@ -13,11 +13,13 @@ import BrowserList from "./ServerList/BrowserList";
 import SearchBar from "./ServerList/SearchBar";
 import { useBrowser } from "./useBrowser";
 import { ListType } from "../../utils/types";
+import { useListKeyboardNavigation } from "../../hooks/useListKeyboardNavigation";
 
 export default function MainView() {
   const browser = useBrowser();
   const { filterMenu, listType } = useGenericTempState();
   const scrollAnchor = useRef<{ listType: ListType; endpoint: string }>();
+  useListKeyboardNavigation(browser);
   const list = (
     <BrowserList key={listType} {...browser} scrollAnchor={scrollAnchor} />
   );

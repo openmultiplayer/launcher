@@ -11,6 +11,10 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useGenericTempState } from "../../states/genericStates";
+import {
+  SideListPane,
+  useServerInfoSelection,
+} from "../../states/serverInfoSelection";
 import { useTheme } from "../../states/theme";
 import { checkLanguage, languageFilters } from "../../utils/helpers";
 import { PING_TIMEOUT_VALUE } from "../../utils/query";
@@ -26,13 +30,20 @@ import {
   legacyInput,
 } from "./Controls";
 import Splitter from "./Splitter";
-import { legacyColor as color, legacyInputStyle, webStyle } from "./styles";
+import {
+  LegacyView,
+  legacyColor as color,
+  legacyInputStyle,
+  webStyle,
+} from "./styles";
 
 function serverWebsite(server?: Server) {
   const url = server?.rules?.weburl;
   if (!url || !validateWebUrl(url)) return;
   return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }
+
+const EMPTY_VALUE = "- - -";
 
 export function Details({
   server,
@@ -52,31 +63,39 @@ export function Details({
     <View style={styles.details}>
       {label(t("address"))}
       <View>
-        {address && (
+        {address ? (
           <LegacyLink
             title={t("copy")}
             onPress={() => copyServerAddress(server)}
           >
             {address} {"  "}⧉
           </LegacyLink>
+        ) : (
+          <LegacyText>{EMPTY_VALUE}</LegacyText>
         )}
       </View>
       {label(t("players"))}
       <LegacyText>
-        {server ? `${server.playerCount} / ${server.maxPlayers}` : ""}
+        {server
+          ? `${server.playerCount} / ${server.maxPlayers}`
+          : EMPTY_VALUE}
       </LegacyText>
       {label(t("ping"))}
       <LegacyText>
         {server && server.ping > 0 && server.ping < PING_TIMEOUT_VALUE
           ? `${server.ping} ms`
-          : ""}
+          : EMPTY_VALUE}
       </LegacyText>
       {label(t("mode"))}
       <LegacyTooltip title={server?.gameMode}>
-        <LegacyText numberOfLines={1}>{server?.gameMode}</LegacyText>
+        <LegacyText numberOfLines={1}>
+          {server?.gameMode || EMPTY_VALUE}
+        </LegacyText>
       </LegacyTooltip>
       {label(t("legacy_language"))}
-      <LegacyText numberOfLines={1}>{server?.language}</LegacyText>
+      <LegacyText numberOfLines={1}>
+        {server?.language || EMPTY_VALUE}
+      </LegacyText>
       {website && (
         <>
           {label(t("legacy_website"))}
@@ -235,52 +254,93 @@ function SideTable({
   rules?: boolean;
 }) {
   const columns = rules ? styles.ruleColumns : styles.playerColumns;
+  const pane: SideListPane = rules ? "rules" : "players";
+  const sideSelection = useServerInfoSelection((state) => state.sideSelection);
+  const selectSideItem = useServerInfoSelection((state) => state.selectSideItem);
+  const setActivePane = useServerInfoSelection((state) => state.setActivePane);
+  const selectedIndex = sideSelection?.pane === pane ? sideSelection.index : -1;
+
   return (
-    <ScrollView
-      nativeID={rules ? "legacy-rules-list" : undefined}
-      style={styles.sideScroll}
-      stickyHeaderIndices={[0]}
-      role="table"
+    <LegacyView
+      id={`legacy-${pane}-section`}
+      style={styles.side}
+      onClick={(event) => {
+        const target = event.target as Element;
+        if (
+          target instanceof Element &&
+          target.closest(`[id^="legacy-${pane}-row-"]`)
+        )
+          return;
+        setActivePane(pane);
+        useServerInfoSelection.getState().clearSideSelection();
+      }}
     >
-      <View style={[columns, styles.sideHeading]} role="row">
-        <LegacyText
-          role="columnheader"
-          style={styles.sideCell}
-          numberOfLines={1}
-        >
-          {heading[0]}
-        </LegacyText>
-        <LegacyText
-          role="columnheader"
-          style={[styles.sideCell, styles.secondCell]}
-          numberOfLines={1}
-        >
-          {heading[1]}
-        </LegacyText>
-      </View>
-      {rows.map(([key, value], index) => (
-        <View
-          key={index}
-          style={[columns, index % 2 === 1 && styles.sideStripe]}
-          role="row"
-        >
-          <LegacyTooltip title={key}>
-            <LegacyText role="cell" style={styles.sideCell} numberOfLines={1}>
-              {key}
-            </LegacyText>
-          </LegacyTooltip>
-          <LegacyTooltip title={rules ? String(value) : undefined}>
-            <LegacyText
-              role="cell"
-              style={[styles.sideCell, styles.secondCell]}
-              numberOfLines={1}
-            >
-              {value}
-            </LegacyText>
-          </LegacyTooltip>
+      <ScrollView
+        id={rules ? "legacy-rules-list" : undefined}
+        style={styles.sideScroll}
+        stickyHeaderIndices={[0]}
+        role="table"
+      >
+        <View style={[columns, styles.sideHeading]} role="row">
+          <LegacyText
+            role="columnheader"
+            style={styles.sideCell}
+            numberOfLines={1}
+          >
+            {heading[0]}
+          </LegacyText>
+          <LegacyText
+            role="columnheader"
+            style={[styles.sideCell, styles.secondCell]}
+            numberOfLines={1}
+          >
+            {heading[1]}
+          </LegacyText>
         </View>
-      ))}
-    </ScrollView>
+        {rows.map(([key, value], index) => {
+          const selected = index === selectedIndex;
+          return (
+            <Pressable
+              key={index}
+              id={`legacy-${pane}-row-${index}`}
+              role="row"
+              style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
+                columns,
+                index % 2 === 1 && styles.sideStripe,
+                hovered && !selected && { backgroundColor: color.hover },
+                selected && { backgroundColor: color.selection },
+                webStyle({ cursor: "default", outlineStyle: "none" }),
+              ]}
+              onPress={() => selectSideItem(pane, index)}
+              onFocus={() => setActivePane(pane)}
+            >
+              <LegacyTooltip title={key}>
+                <LegacyText
+                  role="cell"
+                  style={[styles.sideCell, selected && styles.sideSelectedText]}
+                  numberOfLines={1}
+                >
+                  {key}
+                </LegacyText>
+              </LegacyTooltip>
+              <LegacyTooltip title={rules ? String(value) : undefined}>
+                <LegacyText
+                  role="cell"
+                  style={[
+                    styles.sideCell,
+                    styles.secondCell,
+                    selected && styles.sideSelectedText,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {value}
+                </LegacyText>
+              </LegacyTooltip>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </LegacyView>
   );
 }
 
@@ -402,6 +462,7 @@ const styles = StyleSheet.create({
   details: webStyle({
     display: "grid",
     gridTemplateColumns: "max-content minmax(0, 1fr)",
+    alignItems: "center",
     gap: "2px 7px",
   }),
   detailLabel: { fontWeight: "600", color: color.quiet },
@@ -432,6 +493,7 @@ const styles = StyleSheet.create({
   },
   secondCell: { borderStartWidth: 1, borderStartColor: color.softEdge },
   sideStripe: { backgroundColor: color.stripe },
+  sideSelectedText: { color: "white" },
   rules: { flex: 1 },
   rulesFooter: { flexShrink: 0 },
   banner: { width: "100%", height: 48 },

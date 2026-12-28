@@ -12,16 +12,18 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { MutableRefObject } from "react";
+import { MutableRefObject, memo, useMemo } from "react";
 import { usePersistentServers } from "../../../states/servers";
 import { getServerEndpoint, ListType } from "../../../utils/types";
 import { Browser } from "../useBrowser";
 import List from "./List";
 import ServerItem from "./Item";
 
-export default function BrowserList({
+const pointerSensorOptions = { activationConstraint: { distance: 8 } };
+const keyboardSensorOptions = { coordinateGetter: sortableKeyboardCoordinates };
+
+function BrowserList({
   rows,
-  selectedIndex,
   select,
   canReorder,
   scrollAnchor,
@@ -31,14 +33,10 @@ export default function BrowserList({
   >;
 }) {
   const { favorites, reorderFavorites } = usePersistentServers();
-  const pointer = useSensor(PointerSensor, {
-    activationConstraint: { distance: 8 },
-  });
-  const keyboard = useSensor(KeyboardSensor, {
-    coordinateGetter: sortableKeyboardCoordinates,
-  });
+  const pointer = useSensor(PointerSensor, pointerSensorOptions);
+  const keyboard = useSensor(KeyboardSensor, keyboardSensorOptions);
   const sensors = useSensors(pointer, keyboard);
-  const ids = rows.map(getServerEndpoint);
+  const ids = useMemo(() => rows.map(getServerEndpoint), [rows]);
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (over) moveFavorite(String(active.id), String(over.id));
@@ -75,7 +73,6 @@ export default function BrowserList({
               key={ids[index]}
               server={item}
               index={index}
-              isSelected={selectedIndex === index}
               isDraggable={canReorder}
               onSelect={select}
             />
@@ -85,3 +82,12 @@ export default function BrowserList({
     </DndContext>
   );
 }
+
+export default memo(
+  BrowserList,
+  (previous, next) =>
+    previous.rows === next.rows &&
+    previous.select === next.select &&
+    previous.canReorder === next.canReorder &&
+    previous.scrollAnchor === next.scrollAnchor
+);

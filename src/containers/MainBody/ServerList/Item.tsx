@@ -27,12 +27,13 @@ import {
   serverAccents,
 } from "../../../constants/defaultAppearance";
 import { tableStyles } from "./defaultTableStyles";
-import { Server } from "../../../utils/types";
+import { getServerEndpoint, Server } from "../../../utils/types";
+import { useServerInfoSelection } from "../../../states/serverInfoSelection";
+import { useServers } from "../../../states/servers";
 
 interface IProps {
   server: Server;
   index: number;
-  isSelected?: boolean;
   onSelect?: (server: Server) => void;
   isDraggable?: boolean;
   isBeingDragged?: boolean;
@@ -45,6 +46,10 @@ const ServerItem = memo((props: IProps) => {
   const [hovered, setHovered] = useState(false);
   const { showPrompt, setServer } = useJoinServerPrompt();
   const { show: showContextMenu } = useContextMenu();
+  const endpoint = getServerEndpoint(server);
+  const selected = useServers((state) =>
+    state.selected ? getServerEndpoint(state.selected) === endpoint : false
+  );
 
   const { attributes, listeners, setNodeRef, isDragging, style } =
     useDraggableItem(`${server.ip}:${server.port}`, isDraggable);
@@ -76,7 +81,6 @@ const ServerItem = memo((props: IProps) => {
 
   if (isLegacy) {
     const hostname = server.hostname || `${server.ip}:${server.port}`;
-    const selected = !!props.isSelected;
     const cellStyle = [
       legacyGridCell,
       selected && legacyItemStyles.selectedBorder,
@@ -175,7 +179,6 @@ const ServerItem = memo((props: IProps) => {
     );
   }
 
-  const selected = !!props.isSelected;
   const accents = serverAccents[themeType];
   const metadataColor = selected
     ? accents.selectedMetadata
@@ -209,11 +212,15 @@ const ServerItem = memo((props: IProps) => {
     >
       <Pressable
         key={"server-item-" + index}
+        id={`server-row-${index}`}
         accessibilityState={{ selected }}
         style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
           tableStyles.row,
           styles.serverRow,
-          webStyle({ cursor: isDragging ? "grabbing" : "default" }),
+          webStyle({
+            cursor: isDragging ? "grabbing" : "default",
+            outlineStyle: "none",
+          }),
           {
             backgroundColor: selected
               ? accents.selectedRow
@@ -224,6 +231,9 @@ const ServerItem = memo((props: IProps) => {
           },
         ]}
         onPress={onPress}
+        onFocus={() =>
+          useServerInfoSelection.getState().setActivePane("servers")
+        }
         // @ts-ignore React Native Web forwards context-menu events.
         onContextMenu={(event) => {
           event.preventDefault();

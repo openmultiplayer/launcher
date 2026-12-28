@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQuery } from "../../hooks/query";
 import { useGenericTempState } from "../../states/genericStates";
 import { usePersistentServers, useServers } from "../../states/servers";
 import { sortAndSearchInServerList } from "../../utils/helpers";
 import { getServerEndpoint, Server } from "../../utils/types";
+import { useServerInfoSelection } from "../../states/serverInfoSelection";
 
 export function useBrowser() {
   const { listType, searchData } = useGenericTempState();
@@ -11,6 +12,13 @@ export function useBrowser() {
     usePersistentServers();
   const { servers, selected, setSelected } = useServers();
   const { startQuery, stopQuery } = useQuery();
+  const pendingQuery = useRef<NodeJS.Timeout | null>(null);
+  const cancelPendingQuery = useCallback(() => {
+    if (pendingQuery.current) {
+      clearTimeout(pendingQuery.current);
+      pendingQuery.current = null;
+    }
+  }, []);
 
   const hasFilters = !!(
     searchData.query ||
@@ -50,21 +58,47 @@ export function useBrowser() {
     : -1;
 
   useEffect(() => {
+    useServerInfoSelection.setState({
+      sideSelection: null,
+    });
+  }, [selectedId]);
+
+  useEffect(() => {
     return () => {
+      cancelPendingQuery();
       stopQuery();
       setSelected(undefined);
+      useServerInfoSelection.setState({
+        activePane: "servers",
+        sideSelection: null,
+      });
     };
-  }, [listType, stopQuery, setSelected]);
+  }, [listType, stopQuery, setSelected, cancelPendingQuery]);
 
   useEffect(() => {
     if (listType === "favorites" && selected) updateInFavoritesList(selected);
   }, [selected, listType, updateInFavoritesList]);
 
-  function select(server: Server) {
-    stopQuery();
-    setSelected(server);
-    startQuery(server, listType);
-  }
+  const select = useCallback(
+    (server: Server, delayQuery = false) => {
+      stopQuery();
+      cancelPendingQuery();
+      useServerInfoSelection.setState({
+        activePane: "servers",
+        sideSelection: null,
+      });
+      setSelected(server);
+      if (delayQuery) {
+        pendingQuery.current = setTimeout(() => {
+          pendingQuery.current = null;
+          startQuery(server, listType);
+        }, 120);
+      } else {
+        startQuery(server, listType);
+      }
+    },
+    [cancelPendingQuery, listType, startQuery, stopQuery, setSelected]
+  );
 
   return {
     rows,

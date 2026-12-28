@@ -18,7 +18,12 @@ const StaticModal = ({ onDismiss, label, children }: IProps) => {
       aria-modal="true"
       aria-label={label}
       tabIndex={-1}
-      style={{ position: "absolute", inset: 0, zIndex: 61 }}
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 61,
+        outlineStyle: "none",
+      }}
     >
       <ModalBackdrop />
       <Pressable

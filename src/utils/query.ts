@@ -147,8 +147,11 @@ const processQueryResult = async (
   }
 
   if (result.rules) {
-    const parsedRules = parseJsonResponse<any[]>(result.rules);
-    if (parsedRules && !parsedRules.some?.((r: any) => r.error)) {
+    const parsedRules = parseJsonResponse<[string, string][]>(result.rules);
+    if (
+      Array.isArray(parsedRules) &&
+      !parsedRules.some((rule: any) => rule?.error)
+    ) {
       await setServerRules(ip, port, parsedRules, listType);
     }
   }
@@ -223,7 +226,7 @@ const setServerRules = async (
 ): Promise<void> => {
   try {
     const server = getServerFromList(ip, port, listType);
-    if (server) {
+    if (server && Array.isArray(res)) {
       const rules: Server["rules"] = {} as Server["rules"];
 
       res.forEach(([key, value]) => {

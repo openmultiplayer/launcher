@@ -12,20 +12,53 @@ import { images } from "../../../constants/images";
 import { useServers } from "../../../states/servers";
 import { useTheme } from "../../../states/theme";
 import { validateWebUrl } from "../../../utils/validation";
+import {
+  SideListPane,
+  useServerInfoSelection,
+} from "../../../states/serverInfoSelection";
+import { LegacyView, webStyle } from "../../Legacy/styles";
 
 interface InfoTableProps {
   heading: readonly [string, string];
   rows: [string, string | number][];
+  pane: SideListPane;
   numeric?: boolean;
   emptyMessage?: string;
 }
 
-function InfoTable({ heading, rows, numeric, emptyMessage }: InfoTableProps) {
+function InfoTable({
+  heading,
+  rows,
+  pane,
+  numeric,
+  emptyMessage,
+}: InfoTableProps) {
   const { theme, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
+  const sideSelection = useServerInfoSelection((state) => state.sideSelection);
+  const selectSideItem = useServerInfoSelection((state) => state.selectSideItem);
+  const setActivePane = useServerInfoSelection((state) => state.setActivePane);
+  const clearSideSelection = useServerInfoSelection(
+    (state) => state.clearSideSelection
+  );
+  const selectedIndex =
+    sideSelection?.pane === pane ? sideSelection.index : -1;
 
   return (
-    <View style={styles.section}>
+    <LegacyView
+      id={`info-${pane}-section`}
+      style={styles.section}
+      onClick={(event) => {
+        const target = event.target as Element;
+        if (
+          target instanceof Element &&
+          target.closest(`[id^="info-${pane}-row-"]`)
+        )
+          return;
+        setActivePane(pane);
+        clearSideSelection();
+      }}
+    >
       <View
         style={[
           styles.heading,
@@ -57,34 +90,50 @@ function InfoTable({ heading, rows, numeric, emptyMessage }: InfoTableProps) {
           id={themeType === "dark" ? "scroll" : "scroll-light"}
           data={rows}
           keyExtractor={(_, index) => String(index)}
-          renderItem={({ item: [name, value], index }) => (
-            <View
-              style={[
-                styles.row,
-                index % 2 === 1 && {
-                  backgroundColor: theme.textInputBackgroundColor,
-                },
-              ]}
-            >
-              <Text color={theme.textPrimary} style={styles.key}>
-                {name}
-              </Text>
-              <div
-                title={String(value)}
-                style={{ minWidth: 0, maxWidth: "55%" }}
+          getItemLayout={(_, index) => ({
+            length: 25,
+            offset: 25 * index,
+            index,
+          })}
+          renderItem={({ item: [name, value], index }) => {
+            const selected = index === selectedIndex;
+            return (
+              <Pressable
+                id={`info-${pane}-row-${index}`}
+                accessibilityState={{ selected }}
+                onPress={() => selectSideItem(pane, index)}
+                onFocus={() => setActivePane(pane)}
+                style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
+                  styles.row,
+                  index % 2 === 1 && {
+                    backgroundColor: theme.textInputBackgroundColor,
+                  },
+                  selected && { backgroundColor: ui.selected },
+                  hovered &&
+                    !selected && { backgroundColor: ui.hover },
+                  webStyle({ cursor: "default", outlineStyle: "none" }),
+                ]}
               >
-                <Text
-                  color={theme.textSecondary}
-                  style={[styles.value, numeric && styles.number]}
-                >
-                  {value}
+                <Text color={theme.textPrimary} style={styles.key}>
+                  {name}
                 </Text>
-              </div>
-            </View>
-          )}
+                <div
+                  title={String(value)}
+                  style={{ minWidth: 0, maxWidth: "55%" }}
+                >
+                  <Text
+                    color={theme.textSecondary}
+                    style={[styles.value, numeric && styles.number]}
+                  >
+                    {value}
+                  </Text>
+                </div>
+              </Pressable>
+            );
+          }}
         />
       )}
-    </View>
+    </LegacyView>
   );
 }
 
@@ -128,11 +177,16 @@ export default function ServerInfo() {
           <InfoTable
             heading={[t("player"), t("score")]}
             rows={players}
+            pane="players"
             numeric
             emptyMessage={t("browser_no_player_list")}
           />
           <View style={[styles.divider, { backgroundColor: ui.edge }]} />
-          <InfoTable heading={[t("rule"), t("value")]} rows={rules} />
+          <InfoTable
+            heading={[t("rule"), t("value")]}
+            rows={rules}
+            pane="rules"
+          />
           {(bannerUrl || webUrl) && (
             <View style={[styles.footer, { borderTopColor: ui.edge }]}>
               <div title={webUrl}>
@@ -202,7 +256,7 @@ const styles = StyleSheet.create({
   },
   key: { flex: 1, minWidth: 0, fontSize: 13 },
   columnHeading: { fontSize: 13 },
-  value: { fontSize: 13, textAlign: "right" },
+  value: webStyle({ display: "block", fontSize: 13, textAlign: "right" }),
   number: { fontVariant: ["tabular-nums"] },
   divider: { height: 1 },
   footer: { flexShrink: 0, padding: 8, borderTopWidth: 1 },

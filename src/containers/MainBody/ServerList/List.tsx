@@ -1,6 +1,7 @@
 import {
   MutableRefObject,
   ReactNode,
+  MouseEvent as ReactMouseEvent,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -11,6 +12,7 @@ import BigList from "react-native-big-list";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../../../states/theme";
 import { useGenericTempState } from "../../../states/genericStates";
+import { useServerInfoSelection } from "../../../states/serverInfoSelection";
 import { DEFAULT_ROW_HEIGHT } from "./defaultTableStyles";
 import { getServerEndpoint, ListType, Server } from "../../../utils/types";
 import ListHeader from "./ListHeader";
@@ -35,6 +37,19 @@ interface Props {
   >;
   containerStyle?: StyleProp<ViewStyle>;
   listRef?: React.RefObject<any>;
+}
+
+function handleServerListBlankClick(event: ReactMouseEvent<HTMLDivElement>) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (
+    target.closest(
+      '[id^="server-row-"], [data-legacy-server-row], [role="columnheader"]'
+    )
+  )
+    return;
+  useServerInfoSelection.getState().setActivePane("servers");
+  useServerInfoSelection.getState().clearSideSelection();
 }
 
 const sortKeys = ["sortName", "sortPlayer", "sortPing", "sortMode"] as const;
@@ -198,7 +213,11 @@ function LegacyGrid({ children }: { children: ReactNode }) {
   }
 
   return (
-    <View nativeID="legacy-grid-scroll" style={legacyGridStyles.scroll}>
+    <LegacyView
+      id="legacy-grid-scroll"
+      style={legacyGridStyles.scroll}
+      onClick={handleServerListBlankClick}
+    >
       <LegacyView
         id="legacy-grid"
         role="grid"
@@ -209,7 +228,7 @@ function LegacyGrid({ children }: { children: ReactNode }) {
         <LegacyHeader resize={resize} />
         {children}
       </LegacyView>
-    </View>
+    </LegacyView>
   );
 }
 
@@ -258,6 +277,7 @@ const List = (props: Props) => {
       renderItem={(info) => props.renderItem(info.item, info.index)}
       headerHeight={0}
       itemHeight={itemHeight}
+      batchSizeThreshold={isLegacy ? 0.5 : 1}
       onScroll={(event) => {
         if (!scrollAnchor) return;
         const row =
@@ -277,15 +297,25 @@ const List = (props: Props) => {
 
   if (isLegacy) return <LegacyGrid>{list}</LegacyGrid>;
   return (
-    <View style={styles.mainContainer} ref={props.listRef} id="main-container">
+    <LegacyView
+      style={styles.mainContainer}
+      ref={props.listRef}
+      id="main-container"
+      onClick={handleServerListBlankClick}
+    >
       <ListHeader scrollbarWidth={scrollbarWidth} />
       {list}
-    </View>
+    </LegacyView>
   );
 };
 
 const styles = StyleSheet.create({
-  mainContainer: { flex: 1, minWidth: 0, minHeight: 0 },
+  mainContainer: webStyle({
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+    userSelect: "none",
+  }),
 });
 
 export default List;
