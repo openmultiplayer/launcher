@@ -68,7 +68,7 @@ const DropdownList = memo<DropdownListProps>(
       if (!layout) return {};
       return {
         ...styles.dropdown,
-        top: layout.y + layout.height,
+        top: layout.height,
         width: layout.width,
         height: sc(35) * 5,
       };

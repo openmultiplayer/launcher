@@ -2,14 +2,13 @@ import { invoke } from "@tauri-apps/api";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Icon from "../../components/Icon";
 import StaticModal from "../../components/StaticModal";
+import { defaultDialogStyles } from "../../components/defaultDialogStyles";
+import { defaultAppearance } from "../../constants/defaultAppearance";
+import Dialog from "../Legacy/Dialog";
+import { LegacyAction, LegacyActions, LegacyText } from "../Legacy/Controls";
 import Text from "../../components/Text";
 import { images } from "../../constants/images";
 import { usePersistentServers } from "../../states/servers";
@@ -27,8 +26,8 @@ import {
 const ExternalServerHandler = () => {
   const [visible, showModal] = useState(false);
   const { nickName, gtasaPath } = useSettings();
-  const { height, width } = useWindowDimensions();
-  const { theme } = useTheme();
+  const { theme, isLegacy, themeType } = useTheme();
+  const ui = defaultAppearance[themeType];
   const [serverAddress, setServerAddress] = useState("");
   const { addToFavorites } = usePersistentServers();
 
@@ -160,27 +159,49 @@ const ExternalServerHandler = () => {
   const dynamicStyles = useMemo(
     () => ({
       container: {
-        top: height / 2 - 90 - 25,
-        left: width / 2 - 160,
-        backgroundColor: theme.secondary,
+        backgroundColor: ui.dialogSurface,
       },
       serverAddressText: {
-        backgroundColor: theme.textInputBackgroundColor,
+        backgroundColor: ui.inputFill,
       },
       button: {
         backgroundColor: theme.primary,
       },
     }),
-    [height, width, theme]
+    [theme.primary, ui.dialogSurface, ui.inputFill]
   );
 
   if (!visible) {
     return null;
   }
 
+  if (isLegacy)
+    return (
+      <Dialog
+        title={t("add_or_play_external_server")}
+        onClose={() => showModal(false)}
+      >
+        <LegacyText style={{ marginVertical: 11 }}>{serverAddress}</LegacyText>
+        <LegacyActions>
+          <LegacyAction label={t("cancel")} onPress={() => showModal(false)} />
+          <LegacyAction label={t("add")} onPress={addServer} />
+          <LegacyAction label={t("play")} primary onPress={joinServer} />
+        </LegacyActions>
+      </Dialog>
+    );
+
   return (
-    <StaticModal onDismiss={() => showModal(false)}>
-      <View style={[styles.container, dynamicStyles.container]}>
+    <StaticModal
+      label={t("add_or_play_external_server")}
+      onDismiss={() => showModal(false)}
+    >
+      <View
+        style={[
+          defaultDialogStyles.panel,
+          styles.container,
+          dynamicStyles.container,
+        ]}
+      >
         <View style={styles.titleContainer}>
           <Text color={theme.textPrimary} size={4} bold>
             {t("add_or_play_external_server")}
@@ -196,10 +217,10 @@ const ExternalServerHandler = () => {
         </Text>
         <View style={styles.buttonsContainer}>
           <TouchableOpacity
-            style={[styles.button, dynamicStyles.button]}
+            style={[styles.button, { backgroundColor: ui.controlFill }]}
             onPress={addServer}
           >
-            <Text semibold color={"#FFFFFF"} size={2}>
+            <Text semibold color={theme.textPrimary} size={2}>
               {t("add")}
             </Text>
           </TouchableOpacity>
@@ -214,7 +235,10 @@ const ExternalServerHandler = () => {
         </View>
 
         <TouchableOpacity
-          style={styles.closeButton}
+          style={[
+            defaultDialogStyles.close,
+            { backgroundColor: ui.controlFill },
+          ]}
           onPress={() => showModal(false)}
         >
           <Icon
@@ -230,17 +254,7 @@ const ExternalServerHandler = () => {
 
 const styles = StyleSheet.create({
   container: {
-    position: "absolute",
-    height: 135,
-    width: 320,
-    borderRadius: sc(10),
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.9,
-    shadowRadius: 10,
+    width: 340,
     alignItems: "center",
     overflow: "hidden",
     paddingVertical: sc(11),
@@ -269,13 +283,6 @@ const styles = StyleSheet.create({
     borderRadius: sc(5),
     justifyContent: "center",
     alignItems: "center",
-  },
-  closeButton: {
-    position: "absolute",
-    top: sc(15),
-    right: sc(15),
-    height: sc(20),
-    width: sc(20),
   },
 });
 

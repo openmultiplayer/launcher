@@ -1,7 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import * as Animatable from "react-native-animatable";
+import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import Text from "../../components/Text";
+import { defaultAppearance } from "../../constants/defaultAppearance";
 import { useNotification } from "../../states/notification";
 import { useTheme } from "../../states/theme";
 import { Log } from "../../utils/logger";
@@ -15,7 +17,9 @@ const NOTIFICATION_DISPLAY_TIME = 2000;
 const SLIDE_DOWN_DELAY = 1000;
 
 const Notification = memo(() => {
-  const { theme } = useTheme();
+  const { theme, themeType, isLegacy } = useTheme();
+  const ui = defaultAppearance[themeType];
+  const surface = isLegacy ? theme.primary : ui.dialogSurface;
   const {
     visible,
     title,
@@ -83,7 +87,7 @@ const Notification = memo(() => {
     () => ({
       container: {
         opacity: title.length > 0 ? 1 : 0,
-        backgroundColor: theme.primary,
+        backgroundColor: surface,
         transform: [
           {
             translateY: visible ? 0 : 100,
@@ -91,7 +95,7 @@ const Notification = memo(() => {
         ],
       },
     }),
-    [theme.primary, title.length, visible]
+    [surface, title.length, visible]
   );
 
   // Don't render if no title
@@ -114,14 +118,18 @@ const Notification = memo(() => {
       ref={notificationRef}
       animation={visible ? "slideInUp" : "slideOutDown"}
       duration={400}
-      style={[styles.container, dynamicStyles.container]}
+      style={[
+        styles.container,
+        !isLegacy && defaultDialogStyles.panel,
+        dynamicStyles.container,
+      ]}
     >
       <Wrapper style={styles.content} {...WrapperProps}>
         <View style={styles.titleRow}>
           <Text
             semibold
             size={2}
-            color={theme.textPrimary}
+            color={isLegacy ? theme.textPrimary : ui.accent}
             numberOfLines={2}
             style={styles.titleText}
           >

@@ -1,5 +1,5 @@
 import { t } from "i18next";
-import { memo, useRef } from "react";
+import { memo, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Icon from "../../../components/Icon";
 import Text from "../../../components/Text";
@@ -8,8 +8,25 @@ import { useDraggableItem } from "../../../hooks/draggable";
 import { useContextMenu } from "../../../states/contextMenu";
 import { useJoinServerPrompt } from "../../../states/joinServerPrompt";
 import { useTheme } from "../../../states/theme";
+import { legacyIcons } from "../../Legacy/icons";
+import { LegacyIcon, LegacyText, LegacyTooltip } from "../../Legacy/Controls";
+import {
+  LegacyView,
+  legacyColor as color,
+  webStyle,
+} from "../../Legacy/styles";
+import {
+  LEGACY_ROW_HEIGHT,
+  legacyGridCell,
+  legacyGridRow,
+} from "../../Legacy/gridStyles";
 import { PING_TIMEOUT_VALUE } from "../../../utils/query";
-import { sc } from "../../../utils/sizeScaler";
+import {
+  defaultAppearance,
+  defaultSize,
+  serverAccents,
+} from "../../../constants/defaultAppearance";
+import { tableStyles } from "./defaultTableStyles";
 import { Server } from "../../../utils/types";
 
 interface IProps {
@@ -23,8 +40,9 @@ interface IProps {
 
 const ServerItem = memo((props: IProps) => {
   const { server, index, isDraggable = false, isBeingDragged = false } = props;
-  const { theme, themeType } = useTheme();
+  const { theme, themeType, isLegacy } = useTheme();
   const lastPressTime = useRef(0);
+  const [hovered, setHovered] = useState(false);
   const { showPrompt, setServer } = useJoinServerPrompt();
   const { show: showContextMenu } = useContextMenu();
 
@@ -50,39 +68,132 @@ const ServerItem = memo((props: IProps) => {
     }
   };
 
-  const getServerStatusInfo = (
-    hasPassword: boolean,
-    ping: number,
-    itemBackgroundColor: string
-  ) => {
-    if (hasPassword) {
-      return {
-        color: "#eb4034",
-        backgroundColor: "#eb40343A",
-        title: t("locked"),
-        icon: images.icons.locked,
-      };
-    } else if (ping < PING_TIMEOUT_VALUE) {
-      return {
-        color: "#7AF1AA",
-        backgroundColor: "#7AF1AA1A",
-        title: t("unlocked"),
-        icon: images.icons.unlocked,
-      };
-    } else {
-      return {
-        color: "#36363F",
-        backgroundColor: itemBackgroundColor,
-        title: t("offline"),
-        icon: images.icons.unlocked,
-      };
-    }
-  };
+  const ui = defaultAppearance[themeType];
+  const unlocked = !server.hasPassword && server.ping < PING_TIMEOUT_VALUE;
+  const statusTitle = t(
+    server.hasPassword ? "locked" : unlocked ? "unlocked" : "offline"
+  );
 
-  const statusInfo = getServerStatusInfo(
-    server.hasPassword,
-    server.ping,
-    theme.itemBackgroundColor
+  if (isLegacy) {
+    const hostname = server.hostname || `${server.ip}:${server.port}`;
+    const selected = !!props.isSelected;
+    const cellStyle = [
+      legacyGridCell,
+      selected && legacyItemStyles.selectedBorder,
+    ];
+    const labelStyle = selected && legacyItemStyles.selectedText;
+    const valueCell = (
+      value: string | number,
+      title?: string,
+      last = false
+    ) => (
+      <LegacyView
+        role="gridcell"
+        style={[...cellStyle, last && legacyItemStyles.lastCell]}
+      >
+        <LegacyTooltip title={title}>
+          <LegacyText
+            numberOfLines={1}
+            style={[legacyItemStyles.value, labelStyle]}
+          >
+            {value}
+          </LegacyText>
+        </LegacyTooltip>
+      </LegacyView>
+    );
+
+    return (
+      <LegacyView
+        ref={setNodeRef}
+        {...(isDraggable ? attributes : {})}
+        {...(isDraggable ? listeners : {})}
+        role="row"
+        aria-selected={selected}
+        tabIndex={isDraggable ? 0 : -1}
+        dataSet={{ legacyServerRow: "", legacySelected: String(selected) }}
+        style={[
+          legacyGridRow,
+          webStyle(style ?? {}),
+          {
+            height: LEGACY_ROW_HEIGHT,
+            backgroundColor: selected
+              ? color.selection
+              : hovered
+                ? color.hover
+                : index % 2
+                  ? color.stripe
+                  : color.field,
+            opacity: isDragging ? 0.7 : 1,
+            zIndex: isDragging ? 1 : undefined,
+          },
+        ]}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onClick={onPress}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          showContextMenu({ x: event.clientX, y: event.clientY }, server);
+        }}
+      >
+        <LegacyView
+          role="gridcell"
+          accessibilityLabel={statusTitle}
+          style={[...cellStyle, legacyItemStyles.lock]}
+        >
+          <LegacyTooltip title={statusTitle}>
+            <LegacyIcon
+              src={
+                server.hasPassword ? legacyIcons.locked : legacyIcons.unlocked
+              }
+              size={16}
+            />
+          </LegacyTooltip>
+        </LegacyView>
+        <LegacyView
+          role="gridcell"
+          style={[...cellStyle, legacyItemStyles.name]}
+        >
+          {server.usingOmp && <LegacyIcon src={images.icons.omp} size={12} />}
+          <LegacyTooltip title={hostname}>
+            <LegacyText
+              numberOfLines={1}
+              style={[legacyItemStyles.hostname, labelStyle]}
+            >
+              {hostname}
+            </LegacyText>
+          </LegacyTooltip>
+        </LegacyView>
+        {valueCell(`${server.playerCount}/${server.maxPlayers}`)}
+        {valueCell(
+          server.ping > 0 && server.ping < PING_TIMEOUT_VALUE
+            ? server.ping
+            : "—"
+        )}
+        {valueCell(server.gameMode, server.gameMode)}
+        {valueCell(server.language, server.language, true)}
+      </LegacyView>
+    );
+  }
+
+  const selected = !!props.isSelected;
+  const accents = serverAccents[themeType];
+  const metadataColor = selected
+    ? accents.selectedMetadata
+    : theme.textSecondary;
+  const statusIcon = (
+    <Icon
+      svg
+      title={statusTitle}
+      image={server.hasPassword ? images.icons.locked : images.icons.unlocked}
+      size={15}
+      color={
+        unlocked
+          ? accents.unlocked
+          : server.hasPassword
+            ? ui.warning
+            : metadataColor
+      }
+    />
   );
 
   return (
@@ -96,198 +207,112 @@ const ServerItem = memo((props: IProps) => {
       {...(isDraggable ? listeners : {})}
       {...(isDraggable ? attributes : {})}
     >
-      <View
-        style={[
-          styles.pressableContainer,
+      <Pressable
+        key={"server-item-" + index}
+        accessibilityState={{ selected }}
+        style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
+          tableStyles.row,
+          styles.serverRow,
+          webStyle({ cursor: isDragging ? "grabbing" : "default" }),
           {
-            marginTop: 0,
+            backgroundColor: selected
+              ? accents.selectedRow
+              : hovered
+                ? ui.hover
+                : theme.serverListItemBackgroundColor,
+            borderStartColor: selected ? ui.accent : "transparent",
           },
         ]}
+        onPress={onPress}
+        // @ts-ignore React Native Web forwards context-menu events.
+        onContextMenu={(event) => {
+          event.preventDefault();
+          showContextMenu({ x: event.clientX, y: event.clientY }, server);
+          return event;
+        }}
       >
-        <Pressable
-          key={"server-item-" + index}
-          style={[
-            styles.pressableContainer,
-            {
-              // @ts-ignore
-              cursor: isDragging ? "grabbing" : "default",
-            },
-          ]}
-          onPress={() => onPress()}
-          // @ts-ignore
-          onContextMenu={(e) => {
-            e.preventDefault();
-            showContextMenu({ x: e.clientX, y: e.clientY }, server);
-            return e;
-          }}
-        >
-          <View style={styles.serverContainer}>
+        <View style={tableStyles.status}>
+          {unlocked ? (
             <View
               style={[
-                styles.iconContainer,
-                {
-                  backgroundColor: statusInfo.backgroundColor,
-                  // @ts-ignore
-                  userSelect: "none",
-                },
+                styles.unlockedBadge,
+                { backgroundColor: accents.unlockedTint },
               ]}
             >
-              <Icon
-                svg
-                title={statusInfo.title}
-                image={statusInfo.icon}
-                size={sc(20)}
-                color={statusInfo.color}
-              />
+              {statusIcon}
             </View>
-            <View
-              id={
-                !props.isSelected
-                  ? themeType === "dark"
-                    ? "server-list-item-dark"
-                    : "server-list-item-light"
-                  : undefined
-              }
-              style={[
-                {
-                  flexDirection: "row",
-                  alignItems: "center",
-                  flex: 1,
-                  borderRadius: sc(5),
-                },
-                {
-                  borderColor: theme.primary,
-                  backgroundColor: props.isSelected
-                    ? theme.primary + "7D"
-                    : undefined,
-                },
-              ]}
-            >
-              {server.usingOmp && (
-                <div
-                  style={{
-                    filter: `drop-shadow(0 0 8px ${theme.primary}CC)`,
-                  }}
-                >
-                  <View
-                    style={[styles.iconContainer, { marginHorizontal: sc(3) }]}
-                  >
-                    <Icon
-                      title={t("openmp_server")}
-                      image={images.icons.omp}
-                      size={sc(23)}
-                    />
-                  </View>
-                </div>
-              )}
-              <View
-                style={[
-                  styles.commonFieldContainer,
-                  styles.hostNameContainer,
-                  { paddingLeft: server.usingOmp ? 0 : sc(10) },
-                ]}
-              >
-                <Text style={{ fontSize: sc(17) }} color={theme.textPrimary}>
-                  {server.hostname}
-                </Text>
-              </View>
-              <View
-                style={{
-                  flex: 0.5,
-                  minWidth: 300,
-                  flexDirection: "row",
-                  marginLeft: server.usingOmp ? -26 : 0,
-                }}
-              >
-                <View
-                  style={[
-                    styles.commonFieldContainer,
-                    styles.pingFieldContainer,
-                  ]}
-                >
-                  <Text
-                    style={{ fontSize: sc(17) }}
-                    color={theme.textSecondary}
-                  >
-                    {server.ping === PING_TIMEOUT_VALUE ? "-" : server.ping}
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.commonFieldContainer,
-                    styles.gameModeContainer,
-                  ]}
-                >
-                  <Text style={{ fontSize: sc(17) }} color={theme.textPrimary}>
-                    {server.gameMode}
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.commonFieldContainer,
-                    styles.playersFieldContainer,
-                  ]}
-                >
-                  <Text style={{ fontSize: sc(17) }} color={theme.textPrimary}>
-                    {server.playerCount}
-                    <Text
-                      style={{ fontSize: sc(17) }}
-                      color={theme.textPrimary + "AA"}
-                    >
-                      /{server.maxPlayers}
-                    </Text>
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
-        </Pressable>
-      </View>
+          ) : (
+            statusIcon
+          )}
+        </View>
+        <View style={tableStyles.name}>
+          {server.usingOmp && (
+            <Icon
+              title={t("openmp_server")}
+              image={images.icons.omp}
+              size={17}
+            />
+          )}
+          <Text
+            semibold={selected}
+            style={styles.name}
+            color={theme.textPrimary}
+          >
+            {server.hostname}
+          </Text>
+        </View>
+        <View style={tableStyles.ping}>
+          <Text style={tableStyles.number} color={metadataColor}>
+            {server.ping === PING_TIMEOUT_VALUE ? "-" : server.ping}
+          </Text>
+        </View>
+        <View style={tableStyles.mode}>
+          <Text style={styles.name} color={metadataColor}>
+            {server.gameMode}
+          </Text>
+        </View>
+        <View style={tableStyles.players}>
+          <Text color={theme.textPrimary} style={tableStyles.number}>
+            {server.playerCount}
+            <Text color={metadataColor} style={tableStyles.number}>
+              /{server.maxPlayers}
+            </Text>
+          </Text>
+        </View>
+      </Pressable>
     </div>
   );
 });
 
 const styles = StyleSheet.create({
-  pressableContainer: {
-    marginTop: sc(7),
+  serverRow: {
+    height: 30,
+    borderRadius: defaultSize.radius,
+    borderStartWidth: 2,
   },
-  serverContainer: {
-    height: sc(32),
-    width: "100%",
-    flexDirection: "row",
-    paddingRight: sc(5),
-  },
-  iconContainer: {
-    height: sc(32),
-    width: sc(32),
-    marginRight: sc(10),
-    borderRadius: sc(5),
-    justifyContent: "center",
+  unlockedBadge: {
+    width: 23,
+    height: 23,
+    borderRadius: defaultSize.radius,
     alignItems: "center",
-  },
-  commonFieldContainer: {
     justifyContent: "center",
   },
-  hostNameContainer: {
-    flex: 1,
-    paddingRight: sc(10),
-  },
-  playersFieldContainer: {
-    paddingRight: 5,
-    width: 80,
-    alignItems: "flex-end",
-  },
-  pingFieldContainer: {
-    width: 50,
-    alignItems: "center",
-  },
-  gameModeContainer: {
-    flex: 1,
-    maxWidth: 420,
-    minWidth: 170,
-    paddingLeft: 10,
-    alignItems: "center",
-  },
+  name: { minWidth: 0, flexShrink: 1, fontSize: 14 },
 });
 
 export default ServerItem;
+
+const legacyItemStyles = StyleSheet.create({
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: 5,
+  },
+  hostname: { flexShrink: 1, minWidth: 0, textAlign: "left" },
+  lock: { alignItems: "center" },
+  lastCell: { borderEndWidth: 0 },
+  selectedBorder: { borderEndColor: "#ffffff24" },
+  selectedText: { color: "white" },
+  value: { textAlign: "left" },
+});

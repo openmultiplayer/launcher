@@ -3,6 +3,8 @@ import { open } from "@tauri-apps/api/dialog";
 import { t } from "i18next";
 import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import Text from "../../../components/Text";
+import { defaultDialogStyles } from "../../../components/defaultDialogStyles";
+import { defaultAppearance } from "../../../constants/defaultAppearance";
 import { useAppState } from "../../../states/app";
 import { usePersistentServers } from "../../../states/servers";
 import { useSettings } from "../../../states/settings";
@@ -15,7 +17,12 @@ import { Server } from "../../../utils/types";
 
 const General = () => {
   const { hostOS } = useAppState();
-  const { theme } = useTheme();
+  const { theme, themeType, isLegacy } = useTheme();
+  const ui = defaultAppearance[themeType];
+  const buttonInk = isLegacy ? "#FFFFFF" : theme.textPrimary;
+  const buttonSurface = {
+    backgroundColor: isLegacy ? `${theme.primary}BB` : ui.controlFill,
+  };
   const { gtasaPath, setGTASAPath, setNickName } = useSettings();
   const { updateInfo, version } = useAppState();
 
@@ -108,15 +115,16 @@ const General = () => {
     });
   };
 
+  const importActions = [
+    {
+      key: "settings_import_nickname_gta_path_from_samp",
+      run: importDataFromSAMP,
+    },
+    { key: "settings_import_samp_favorite_list", run: importFavListFromSAMP },
+  ];
+
   return (
-    <View
-      style={{
-        paddingHorizontal: 12,
-        overflow: "hidden",
-        paddingVertical: 10,
-        flex: 1,
-      }}
-    >
+    <View style={isLegacy ? styles.legacyContent : styles.content}>
       <Text semibold color={theme.textPrimary} size={2}>
         {t("settings_gta_path_input_label")}:
       </Text>
@@ -125,61 +133,80 @@ const General = () => {
           value={gtasaPath}
           onChangeText={(text) => setGTASAPath(text)}
           style={[
-            styles.pathInput,
+            isLegacy
+              ? styles.pathInput
+              : [defaultDialogStyles.input, styles.defaultPathInput],
             {
               color: theme.textPrimary,
-              backgroundColor: theme.textInputBackgroundColor,
+              backgroundColor: isLegacy
+                ? theme.textInputBackgroundColor
+                : ui.inputFill,
             },
           ]}
         />
         <TouchableOpacity
           style={[
-            styles.browseButton,
-            {
-              backgroundColor: `${theme.primary}BB`,
-              borderColor: theme.textSecondary,
-            },
+            isLegacy
+              ? styles.browseButton
+              : [defaultDialogStyles.button, styles.defaultBrowseButton],
+            buttonSurface,
           ]}
           onPress={() => selectPath()}
         >
-          <Text semibold color={"#FFFFFF"} size={2}>
+          <Text semibold color={buttonInk} size={2}>
             {t("browse")}
           </Text>
         </TouchableOpacity>
       </View>
-      <TouchableOpacity
-        style={[
-          styles.importButton,
-          {
-            backgroundColor: `${theme.primary}BB`,
-            borderColor: theme.textSecondary,
-          },
-        ]}
-        onPress={() => importDataFromSAMP()}
+      <View
+        style={
+          isLegacy
+            ? undefined
+            : [styles.importActions, { backgroundColor: ui.controlFill }]
+        }
       >
-        <Text semibold color={"#FFFFFF"} size={2}>
-          {t("settings_import_nickname_gta_path_from_samp")}
-        </Text>
-      </TouchableOpacity>
+        {importActions.map(({ key, run }, index) => {
+          const label = t(key);
+          return (
+            <TouchableOpacity
+              key={key}
+              style={[
+                isLegacy
+                  ? [styles.importButton, buttonSurface]
+                  : styles.importRow,
+                !isLegacy &&
+                  index > 0 && { borderTopWidth: 1, borderTopColor: ui.edge },
+              ]}
+              accessibilityLabel={isLegacy ? undefined : label}
+              onPress={run}
+            >
+              <Text
+                semibold={isLegacy}
+                color={buttonInk}
+                size={2}
+                numberOfLines={isLegacy ? 1 : 0}
+                style={isLegacy ? undefined : styles.importLabel}
+              >
+                {label}
+              </Text>
+              {!isLegacy && (
+                <Text
+                  aria-hidden
+                  color={ui.accent}
+                  style={styles.importChevron}
+                >
+                  ›
+                </Text>
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
       <TouchableOpacity
         style={[
-          styles.importButton,
-          {
-            backgroundColor: `${theme.primary}BB`,
-          },
-        ]}
-        onPress={() => importFavListFromSAMP()}
-      >
-        <Text semibold color={"#FFFFFF"} size={2}>
-          {t("settings_import_samp_favorite_list")}
-        </Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={[
-          styles.resetButton,
-          {
-            backgroundColor: "red",
-          },
+          isLegacy
+            ? [styles.resetButton, { backgroundColor: "red" }]
+            : styles.defaultResetButton,
         ]}
         onPress={() => {
           stateStorage.clear();
@@ -187,11 +214,16 @@ const General = () => {
           window.location.reload();
         }}
       >
-        <Text semibold color={"#FFFFFF"} size={2}>
+        <Text
+          semibold
+          color={isLegacy ? buttonInk : ui.warning}
+          size={2}
+          numberOfLines={isLegacy ? 1 : 0}
+        >
           {t("settings_reset_application_data")}
         </Text>
       </TouchableOpacity>
-      <View style={styles.appInfoContainer}>
+      <View style={isLegacy ? styles.appInfoContainer : undefined}>
         {updateInfo && updateInfo.version != version && (
           <Text
             style={{ marginBottom: sc(10) }}
@@ -209,6 +241,32 @@ const General = () => {
 };
 
 const styles = StyleSheet.create({
+  content: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 },
+  legacyContent: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    overflow: "hidden",
+    flex: 1,
+  },
+  defaultPathInput: { flex: 1, minWidth: 0 },
+  defaultBrowseButton: { marginLeft: 8 },
+  importActions: { marginTop: 14, borderRadius: 6, overflow: "hidden" },
+  importRow: {
+    minHeight: 36,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    gap: 12,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  importLabel: { flex: 1, minWidth: 0 },
+  importChevron: { fontSize: 20 },
+  defaultResetButton: {
+    alignSelf: "flex-end",
+    maxWidth: "100%",
+    marginTop: 10,
+    paddingVertical: 6,
+  },
   pathInputContainer: {
     flexDirection: "row",
     alignItems: "center",

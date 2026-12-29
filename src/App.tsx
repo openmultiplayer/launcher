@@ -17,6 +17,7 @@ import {
 import { StyleSheet, View } from "react-native";
 import { DEBUG_MODE, IN_GAME, IN_GAME_PROCESS_ID } from "./constants/app";
 import LoadingScreen from "./containers/LoadingScreen";
+import NavBar from "./containers/NavBar";
 import { useIsWine, useWineCursorReset } from "./hooks/wine";
 import { useGlobalShortcuts } from "./hooks/useGlobalShortcuts";
 import WindowTitleBar from "./containers/WindowTitleBar";
@@ -33,14 +34,15 @@ import {
 } from "./utils/helpers";
 import PerformanceMonitor from "./utils/performance";
 import { PING_TIMEOUT_VALUE } from "./utils/query";
-import { sc } from "./utils/sizeScaler";
+import { defaultAppearance, defaultSize } from "./constants/defaultAppearance";
+import "./containers/Legacy/accessibility.css";
+import { legacyThemeStyle } from "./containers/Legacy/styles";
 
 const LOADING_WINDOW_SIZE = new LogicalSize(250, 300);
 const DEFAULT_WINDOW_SIZE = new LogicalSize(1000, 700);
 
 // Lazy load heavy components for better initial load time
 const MainView = lazy(() => import("./containers/MainBody"));
-const NavBar = lazy(() => import("./containers/NavBar"));
 const AddThirdPartyServerModal = lazy(
   () => import("./containers/AddThirdPartyServer")
 );
@@ -59,7 +61,7 @@ const App = memo(() => {
   const isWine = useIsWine();
   useWineCursorReset(isWine && !IN_GAME);
   useGlobalShortcuts(!loading);
-  const { theme } = useTheme();
+  const { theme, themeType, isLegacy } = useTheme();
   const { language } = useGenericPersistentState();
   const windowSize = useRef<PhysicalSize>();
   const mainWindowSize = useRef<LogicalSize>();
@@ -239,11 +241,13 @@ const App = memo(() => {
     () => [
       styles.appView,
       {
-        borderRadius: borderless ? 0 : 10,
-        backgroundColor: theme.secondary,
+        borderRadius: borderless ? 0 : isLegacy ? 5 : 10,
+        backgroundColor: isLegacy
+          ? theme.secondary
+          : defaultAppearance[themeType].window,
       },
     ],
-    [borderless, theme.secondary]
+    [borderless, isLegacy, theme.secondary, themeType]
   );
 
   if (loading) {
@@ -252,10 +256,16 @@ const App = memo(() => {
 
   return (
     <View style={appStyle} key={language}>
-      <View style={appViewStyle}>
+      <View
+        style={[
+          appViewStyle,
+          isLegacy && legacyThemeStyle(themeType === "dark"),
+        ]}
+        id={isLegacy ? `legacy-${themeType}` : `default-${themeType}`}
+      >
         <WindowTitleBar />
-        <View style={styles.appBody}>
-          <NavBar />
+        <View style={[styles.appBody, isLegacy && styles.legacyBody]}>
+          {!isLegacy && <NavBar />}
           <MainView />
           <ContextMenu />
           <JoinServerPrompt />
@@ -291,11 +301,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.6,
     shadowRadius: 4.65,
   },
+  legacyBody: { paddingHorizontal: 0, paddingBottom: 0 },
   appBody: {
     flex: 1,
     width: "100%",
-    paddingHorizontal: sc(15),
-    paddingBottom: sc(15),
+    paddingHorizontal: defaultSize.gutter,
+    paddingBottom: 10,
   },
 });
 

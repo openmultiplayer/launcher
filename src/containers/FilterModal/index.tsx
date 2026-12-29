@@ -1,7 +1,10 @@
 import { t } from "i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import CheckBox from "../../components/CheckBox";
+import ModalBackdrop from "../../components/ModalBackdrop";
+import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import Text from "../../components/Text";
+import { defaultAppearance } from "../../constants/defaultAppearance";
 import { useGenericTempState } from "../../states/genericStates";
 import { useTheme } from "../../states/theme";
 import { languageFilters } from "../../utils/helpers";
@@ -9,16 +12,25 @@ import { sc } from "../../utils/sizeScaler";
 
 const FiltersModal = () => {
   const { theme, themeType } = useTheme();
-  const { showFilterMenu, searchData, setSearchData } = useGenericTempState();
-  const { ompOnly, nonEmpty, unpassworded, languages } = searchData;
+  const ui = defaultAppearance[themeType];
+  const { showFilterMenu, searchData, setSearchData, clearFilters } =
+    useGenericTempState();
+  const { ompOnly, nonEmpty, unpassworded, notFull, languages } = searchData;
 
   return (
     <View style={styles.overlay}>
+      <ModalBackdrop />
       <Pressable
         style={styles.backdrop}
         onPress={() => showFilterMenu(false)}
       />
-      <View style={[styles.modal, { backgroundColor: theme.secondary }]}>
+      <View
+        style={[
+          defaultDialogStyles.panel,
+          styles.modal,
+          { backgroundColor: ui.dialogSurface },
+        ]}
+      >
         <View>
           <Text semibold size={2} color={theme.textPrimary}>
             {t("filters")}:
@@ -51,15 +63,26 @@ const FiltersModal = () => {
             </Text>
           </Pressable>
         </View>
+        <Pressable
+          style={styles.filterOptionSecondary}
+          onPress={() => setSearchData("notFull", !notFull)}
+        >
+          <CheckBox value={notFull} style={styles.checkbox} />
+          <Text size={2} color={theme.textPrimary}>
+            {t("filter_not_full_servers")}
+          </Text>
+        </Pressable>
+        <Pressable style={styles.filterOptionSecondary} onPress={clearFilters}>
+          <Text size={2} color={theme.textPrimary}>
+            {t("clear_server_filters")}
+          </Text>
+        </Pressable>
         <View style={styles.languageSection}>
           <Text semibold size={2} color={theme.textPrimary}>
             {t("settings_lang_tab_title")}:
           </Text>
           <View
-            style={[
-              styles.languageList,
-              { backgroundColor: theme.itemBackgroundColor },
-            ]}
+            style={[styles.languageList, { backgroundColor: ui.inputFill }]}
           >
             <ScrollView id={themeType === "dark" ? "scroll" : "scroll-light"}>
               {languageFilters.map((lang, index) => {
@@ -124,14 +147,6 @@ const styles = StyleSheet.create({
     height: sc(400),
     padding: sc(10),
     paddingBottom: sc(11),
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.49,
-    shadowRadius: 7.65,
-    borderRadius: sc(6),
   },
   filterOption: {
     flexDirection: "row",

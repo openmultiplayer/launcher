@@ -2,6 +2,10 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import RadioButton from "../../../components/RadioButton";
 import Text from "../../../components/Text";
 import { getLanguages } from "../../../locales";
+import {
+  defaultAppearance,
+  defaultSize,
+} from "../../../constants/defaultAppearance";
 import { useGenericPersistentState } from "../../../states/genericStates";
 import { useSettingsModal } from "../../../states/settingsModal";
 import { useTheme } from "../../../states/theme";
@@ -9,40 +13,44 @@ import { sc } from "../../../utils/sizeScaler";
 
 const Appearance = () => {
   const { language, setLanguage } = useGenericPersistentState();
-  const { theme, themeType } = useTheme();
+  const { theme, themeType, isLegacy } = useTheme();
   const { hide: hideSettings } = useSettingsModal();
   const languages = Object.entries(getLanguages());
+  const ui = defaultAppearance[themeType];
 
   return (
-    <View
-      style={{
-        paddingHorizontal: 12,
-        overflow: "hidden",
-        paddingTop: sc(6),
-        paddingBottom: sc(12),
-        flex: 1,
-      }}
-    >
+    <View style={isLegacy ? styles.legacyContent : styles.content}>
       <View
         style={{
-          height: "100%",
+          height: isLegacy ? undefined : 224,
+          maxHeight: isLegacy ? 220 : undefined,
           width: "100%",
-          borderRadius: sc(10),
-          marginTop: sc(10),
-          padding: sc(16),
-          backgroundColor: theme.itemBackgroundColor,
+          borderRadius: isLegacy ? sc(10) : defaultSize.radius,
+          marginTop: isLegacy ? sc(10) : 0,
+          padding: isLegacy ? sc(16) : 6,
+          backgroundColor: isLegacy ? theme.itemBackgroundColor : ui.inputFill,
         }}
       >
         <ScrollView id={themeType === "dark" ? "scroll" : "scroll-light"}>
           {languages.map(([_, lang], index) => {
+            const selected = language === lang.type;
             return (
               <Pressable
                 key={"language-selector-" + lang.type}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
-                  marginTop: index === 0 ? 0 : sc(7),
-                  marginBottom: index === languages.length - 1 ? 8 : 0,
+                  marginTop: isLegacy && index > 0 ? sc(7) : 0,
+                  marginBottom:
+                    isLegacy && index === languages.length - 1 ? 8 : 0,
+                  ...(isLegacy
+                    ? {}
+                    : {
+                        minHeight: 30,
+                        paddingHorizontal: 8,
+                        borderRadius: defaultSize.radius,
+                        backgroundColor: selected ? ui.selected : undefined,
+                      }),
                 }}
                 onPress={() => {
                   setLanguage(lang.type);
@@ -50,10 +58,21 @@ const Appearance = () => {
                 }}
               >
                 <RadioButton
-                  value={language === lang.type}
+                  value={selected}
+                  color={
+                    isLegacy
+                      ? undefined
+                      : selected
+                        ? ui.accent
+                        : theme.textSecondary
+                  }
                   style={{ marginRight: sc(10) }}
                 />
-                <Text color={theme.textPrimary} size={2}>
+                <Text
+                  semibold={!isLegacy && selected}
+                  color={theme.textPrimary}
+                  size={2}
+                >
                   {lang.label}
                 </Text>
               </Pressable>
@@ -61,61 +80,21 @@ const Appearance = () => {
           })}
         </ScrollView>
       </View>
-      <View style={styles.pathInputContainer}></View>
+      {isLegacy && <View style={styles.legacySpacer} />}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  pathInputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    marginTop: 7,
-  },
-  pathInput: {
-    paddingHorizontal: 5,
+  content: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 },
+  legacyContent: {
+    paddingHorizontal: 12,
+    overflow: "hidden",
+    paddingTop: sc(6),
+    paddingBottom: sc(12),
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    height: 29,
-    borderRadius: 8,
-    borderWidth: 2,
-    // @ts-ignore
-    outlineStyle: "none",
   },
-  browseButton: {
-    height: 30,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    marginLeft: 5,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-  },
-  importButton: {
-    marginTop: 10,
-    height: 30,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-  },
-  resetButton: {
-    marginTop: 5,
-    height: 30,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-  },
-  appInfoContainer: {
-    flex: 1,
-    justifyContent: "flex-end",
-    width: "100%",
-    alignItems: "center",
-  },
+  legacySpacer: { marginTop: 7 },
 });
 
 export default Appearance;

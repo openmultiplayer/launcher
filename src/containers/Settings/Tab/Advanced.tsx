@@ -4,6 +4,8 @@ import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import Text from "../../../components/Text";
+import { defaultDialogStyles } from "../../../components/defaultDialogStyles";
+import { defaultAppearance } from "../../../constants/defaultAppearance";
 import { IN_GAME } from "../../../constants/app";
 import { useNotification } from "../../../states/notification";
 import { useSettings } from "../../../states/settings";
@@ -15,7 +17,22 @@ import {
 import { sc } from "../../../utils/sizeScaler";
 
 const Advanced = () => {
-  const { theme } = useTheme();
+  const { theme, themeType, isLegacy } = useTheme();
+  const ui = defaultAppearance[themeType];
+  const buttonInk = isLegacy ? "#FFFFFF" : theme.textPrimary;
+  const buttonSurface = {
+    backgroundColor: isLegacy ? `${theme.primary}BB` : ui.controlFill,
+  };
+  const inputStyle = isLegacy
+    ? styles.pathInput
+    : [defaultDialogStyles.input, styles.defaultPathInput];
+  const inputColors = {
+    color: theme.textPrimary,
+    backgroundColor: isLegacy ? theme.textInputBackgroundColor : ui.inputFill,
+  };
+  const fileButton = isLegacy
+    ? styles.importButton
+    : [defaultDialogStyles.button, styles.defaultFileButton];
   const { customGameExe, setCustomGameExe } = useSettings();
   const { showNotification } = useNotification();
   const [modelCacheFolder, setModelCacheFolder] = useState("");
@@ -94,14 +111,7 @@ const Advanced = () => {
   };
 
   return (
-    <View
-      style={{
-        paddingHorizontal: 12,
-        overflow: "hidden",
-        paddingVertical: 10,
-        flex: 1,
-      }}
-    >
+    <View style={isLegacy ? styles.legacyContent : styles.content}>
       {!IN_GAME && (
         <View>
           <Text semibold color={theme.textPrimary} size={2}>
@@ -111,13 +121,7 @@ const Advanced = () => {
             <TextInput
               value={customGameExe}
               onChangeText={(text) => setCustomGameExe(text)}
-              style={[
-                styles.pathInput,
-                {
-                  color: theme.textPrimary,
-                  backgroundColor: theme.textInputBackgroundColor,
-                },
-              ]}
+              style={[inputStyle, inputColors]}
             />
           </View>
           <Text
@@ -134,71 +138,97 @@ const Advanced = () => {
               onChangeText={changeModelCacheFolder}
               onBlur={() => saveModelCacheFolder(modelCacheFolder)}
               onSubmitEditing={() => saveModelCacheFolder(modelCacheFolder)}
-              style={[
-                styles.pathInput,
-                {
-                  color: theme.textPrimary,
-                  backgroundColor: theme.textInputBackgroundColor,
-                },
-              ]}
+              style={[inputStyle, inputColors]}
             />
             <TouchableOpacity
               style={[
-                styles.browseButton,
-                {
-                  backgroundColor: `${theme.primary}BB`,
-                  borderColor: theme.textSecondary,
-                },
+                isLegacy
+                  ? styles.browseButton
+                  : [defaultDialogStyles.button, styles.defaultBrowseButton],
+                buttonSurface,
               ]}
               onPress={selectModelCacheFolder}
             >
-              <Text semibold color="#FFFFFF" size={2}>
+              <Text semibold color={buttonInk} size={2}>
                 {t("browse")}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
       )}
-      <View style={{ flex: 1 }} />
-      <View
-        style={{
-          width: "100%",
-          marginTop: sc(10),
-        }}
-      >
-        <TouchableOpacity
-          style={[
-            styles.importButton,
-            {
-              backgroundColor: `${theme.primary}BB`,
-            },
-          ]}
-          onPress={() => exportFavoriteListFile()}
-        >
-          <Text semibold color={"#FFFFFF"} size={2}>
-            {t("settings_export_favorite_list_file")}
+      {isLegacy && <View style={{ flex: 1 }} />}
+      <View style={isLegacy ? styles.legacyFileActions : styles.fileActions}>
+        {!isLegacy && (
+          <Text semibold color={theme.textPrimary} size={2}>
+            {t("favorites")}
           </Text>
-        </TouchableOpacity>
+        )}
+        <View style={isLegacy ? undefined : styles.fileButtons}>
+          <TouchableOpacity
+            style={[fileButton, buttonSurface]}
+            onPress={exportFavoriteListFile}
+          >
+            <Text
+              semibold
+              color={buttonInk}
+              size={2}
+              numberOfLines={isLegacy ? 1 : 0}
+            >
+              {t("settings_export_favorite_list_file")}
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[
-            styles.importButton,
-            {
-              backgroundColor: `${theme.primary}BB`,
-            },
-          ]}
-          onPress={() => importFavoriteListFile()}
-        >
-          <Text semibold color={"#FFFFFF"} size={2}>
-            {t("settings_import_favorite_list_file")}
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[fileButton, buttonSurface]}
+            onPress={importFavoriteListFile}
+          >
+            <Text
+              semibold
+              color={buttonInk}
+              size={2}
+              numberOfLines={isLegacy ? 1 : 0}
+            >
+              {t("settings_import_favorite_list_file")}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
-      <View style={styles.pathInputContainer}></View>
+      {isLegacy && <View style={styles.pathInputContainer} />}
     </View>
   );
 };
 const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 16,
+    gap: 14,
+  },
+  legacyContent: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    overflow: "hidden",
+    flex: 1,
+  },
+  defaultPathInput: { flex: 1, minWidth: 0 },
+  defaultBrowseButton: { marginLeft: 8 },
+  fileActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  fileButtons: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    marginLeft: "auto",
+    maxWidth: "100%",
+    gap: 8,
+  },
+  defaultFileButton: { maxWidth: "100%" },
+  legacyFileActions: { width: "100%", marginTop: sc(10) },
   modelCacheLabel: {
     marginTop: sc(12),
   },

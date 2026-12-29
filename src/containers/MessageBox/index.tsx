@@ -1,13 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import {
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import * as Animatable from "react-native-animatable";
 import Icon from "../../components/Icon";
 import StaticModal from "../../components/StaticModal";
+import { defaultDialogStyles } from "../../components/defaultDialogStyles";
+import { defaultAppearance } from "../../constants/defaultAppearance";
+import Dialog from "../Legacy/Dialog";
+import { LegacyAction, LegacyActions, LegacyText } from "../Legacy/Controls";
 import Text from "../../components/Text";
 import { images } from "../../constants/images";
 import { useMessageBox } from "../../states/messageModal";
@@ -17,8 +16,8 @@ import { Log } from "../../utils/logger";
 
 const MessageBox = memo(() => {
   const { args, visible, hideMessageBox } = useMessageBox();
-  const { height, width } = useWindowDimensions();
-  const { theme } = useTheme();
+  const { theme, isLegacy, themeType } = useTheme();
+  const ui = defaultAppearance[themeType];
   const modalRef = useRef<Animatable.View>(null);
   const hasShownRef = useRef(false);
 
@@ -62,10 +61,8 @@ const MessageBox = memo(() => {
 
     return {
       container: {
-        top: height / 2 - 90 - 25,
-        left: width / 2 - boxWidth / 2,
         width: boxWidth,
-        backgroundColor: theme.secondary,
+        backgroundColor: ui.dialogSurface,
       },
       titleText: {
         width: Math.max(boxWidth - 70, 180),
@@ -78,28 +75,49 @@ const MessageBox = memo(() => {
       },
       button: {
         width: buttonWidth,
-        backgroundColor: theme.primary,
       },
     };
-  }, [height, width, args, theme]);
+  }, [args, ui.dialogSurface]);
 
   // Early return with better condition
   if (!visible || !args) {
     return null;
   }
 
+  if (isLegacy)
+    return (
+      <Dialog title={args.title} onClose={handleClose} priority>
+        <LegacyText style={{ marginVertical: 11 }}>
+          {args.description}
+        </LegacyText>
+        <LegacyActions>
+          {args.buttons.map((button, index) => (
+            <LegacyAction
+              key={index}
+              label={button.title}
+              onPress={() => handleButtonPress(button)}
+            />
+          ))}
+        </LegacyActions>
+      </Dialog>
+    );
+
   return (
-    <StaticModal onDismiss={handleClose}>
+    <StaticModal label={args.title} onDismiss={handleClose}>
       <Animatable.View
         ref={modalRef}
         animation="zoomInUp"
         duration={500}
-        style={[styles.container, dynamicStyles.container]}
+        style={[
+          defaultDialogStyles.panel,
+          styles.container,
+          dynamicStyles.container,
+        ]}
       >
         <Text
           semibold
           size={3}
-          color={theme.primary}
+          color={theme.textPrimary}
           style={[styles.titleText, dynamicStyles.titleText]}
         >
           {args.title}
@@ -123,14 +141,20 @@ const MessageBox = memo(() => {
                 style={[
                   styles.button,
                   dynamicStyles.button,
-                  isPrimary && styles.primaryButton,
+                  {
+                    backgroundColor: isPrimary ? theme.primary : ui.controlFill,
+                  },
                 ]}
                 onPress={() => handleButtonPress(button)}
                 accessible
                 accessibilityRole="button"
                 accessibilityLabel={button.title}
               >
-                <Text semibold color="#FFFFFF" size={2}>
+                <Text
+                  semibold
+                  color={isPrimary ? "#FFFFFF" : theme.textPrimary}
+                  size={2}
+                >
                   {button.title}
                 </Text>
               </TouchableOpacity>
@@ -138,7 +162,10 @@ const MessageBox = memo(() => {
           }) || []}
         </View>
         <TouchableOpacity
-          style={styles.closeButton}
+          style={[
+            defaultDialogStyles.close,
+            { backgroundColor: ui.controlFill },
+          ]}
           onPress={handleClose}
           accessible
           accessibilityRole="button"
@@ -157,15 +184,6 @@ const MessageBox = memo(() => {
 
 const styles = StyleSheet.create({
   container: {
-    position: "absolute",
-    borderRadius: sc(10),
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.9,
-    shadowRadius: 10,
     alignItems: "center",
     overflow: "hidden",
     paddingVertical: sc(15),
@@ -192,22 +210,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     minWidth: sc(80),
-  },
-  primaryButton: {
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-  },
-  closeButton: {
-    position: "absolute",
-    top: sc(15),
-    right: sc(15),
-    height: sc(20),
-    width: sc(20),
   },
 });
 

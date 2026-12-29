@@ -1,0 +1,22 @@
+:is(#legacy-light, #legacy-dark)
+  :is(input:not([type]), input[type="text"], input[type="password"], textarea) {
+  cursor: text;
+  user-select: text;
+}
+
+:is(#legacy-light, #legacy-dark) :focus-visible {
+  outline: 2px solid var(--legacy-focus);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :is(#legacy-light, #legacy-dark) [data-legacy-selected="true"] {
+    forced-color-adjust: none;
+    color: HighlightText !important;
+    background-color: Highlight !important;
+  }
+
+  :is(#legacy-light, #legacy-dark) [data-legacy-selected="true"] * {
+    color: HighlightText !important;
+  }
+}

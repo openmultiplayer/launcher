@@ -1,4 +1,5 @@
-import { Clipboard } from "@react-native-clipboard/clipboard/dist/Clipboard.web";
+import { LegacyMenuItem, LegacyMenuPopup } from "../Legacy/MenuBar";
+import { LegacyView, webStyle } from "../Legacy/styles";
 import { t } from "i18next";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, View, useWindowDimensions } from "react-native";
@@ -9,13 +10,15 @@ import { useContextMenu } from "../../states/contextMenu";
 import { useJoinServerPrompt } from "../../states/joinServerPrompt";
 import { usePersistentServers } from "../../states/servers";
 import { useSettings } from "../../states/settings";
+import { legacyIcons } from "../Legacy/icons";
+import { copyServerInfo } from "../../utils/serverInfo";
 import { useTheme } from "../../states/theme";
 import { startGame } from "../../utils/game";
 import { sc } from "../../utils/sizeScaler";
 
 const ContextMenu = memo(() => {
   const { width, height } = useWindowDimensions();
-  const { theme } = useTheme();
+  const { theme, isLegacy } = useTheme();
   const { visible, position, server, hide } = useContextMenu();
   const { showPrompt, setServer } = useJoinServerPrompt();
   const { addToFavorites, removeFromFavorites, favorites } =
@@ -114,21 +117,85 @@ const ContextMenu = memo(() => {
   const handleCopyInfo = useCallback(() => {
     if (!server) return;
 
-    const serverInfo = `HostName: ${server.hostname}
-Address: ${server.ip}:${server.port}
-Players: ${server.playerCount} / ${server.maxPlayers}
-Ping: ${server.ping}
-Mode: ${server.gameMode}
-Language: ${server.language}
-Using open.mp: ${server.usingOmp ? "Yes" : "No"}`;
-
-    Clipboard.setString(serverInfo);
+    copyServerInfo(server);
     hideMenu();
   }, [server, hideMenu]);
 
   if (!visible) {
     return null;
   }
+
+  if (isLegacy)
+    return (
+      <LegacyView
+        style={legacyContextShade}
+        onPointerDown={(event) => {
+          if (event.target === event.currentTarget) hide();
+        }}
+      >
+        <LegacyMenuPopup
+          label={t("legacy_servers")}
+          style={{
+            left: Math.max(4, Math.min(position.x, width - 255)),
+            top: Math.max(4, Math.min(position.y, height - 122)),
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              hide();
+              document.querySelector<HTMLElement>("#legacy-grid")?.focus();
+            }
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            const buttons = Array.from(
+              event.currentTarget.querySelectorAll("button")
+            );
+            const current = buttons.indexOf(event.target as HTMLButtonElement);
+            buttons[
+              (current +
+                buttons.length +
+                (event.key === "ArrowDown" ? 1 : -1)) %
+                buttons.length
+            ]?.focus();
+            event.preventDefault();
+          }}
+        >
+          <LegacyMenuItem
+            ref={(node) => node?.focus()}
+            command={{
+              label: t("connect"),
+              icon: legacyIcons.connect,
+              run: handleConnect,
+            }}
+          />
+          <LegacyMenuItem
+            command={{
+              label: t(
+                favorited ? "remove_from_favorites" : "add_to_favorites"
+              ),
+              icon: favorited ? legacyIcons.remove : legacyIcons.add,
+              run: handleFavoriteToggle,
+            }}
+          />
+          <LegacyMenuItem
+            command={{
+              label: t("copy_server_info"),
+              icon: legacyIcons.copy,
+              run: handleCopyInfo,
+            }}
+          />
+          <LegacyMenuItem
+            command={{
+              label: t("legacy_properties"),
+              icon: legacyIcons.properties,
+              run: () => {
+                setServer(server);
+                showPrompt(true);
+                hide();
+              },
+            }}
+          />
+        </LegacyMenuPopup>
+      </LegacyView>
+    );
 
   return (
     <View style={menuStyles.overlay}>
@@ -192,3 +259,9 @@ Using open.mp: ${server.usingOmp ? "Yes" : "No"}`;
 ContextMenu.displayName = "ContextMenu";
 
 export default ContextMenu;
+
+const legacyContextShade = webStyle({
+  position: "fixed",
+  inset: 0,
+  zIndex: 60,
+});

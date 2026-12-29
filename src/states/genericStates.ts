@@ -6,6 +6,7 @@ import { ListType, SearchData } from "../utils/types";
 
 interface GenericTempStates {
   filterMenu: boolean;
+  clearFilters: () => void;
   searchData: SearchData;
   listType: ListType;
   showFilterMenu: (show: boolean) => void;
@@ -15,9 +16,22 @@ interface GenericTempStates {
 
 const useGenericTempState = create<GenericTempStates>()((set, get) => ({
   filterMenu: false,
+  clearFilters: () =>
+    set(({ searchData }) => ({
+      searchData: {
+        ...searchData,
+        query: "",
+        languages: [],
+        nonEmpty: false,
+        notFull: false,
+        ompOnly: false,
+        unpassworded: false,
+      },
+    })),
   searchData: {
     query: "",
     nonEmpty: false,
+    notFull: false,
     ompOnly: false,
     unpassworded: false,
     sortPing: "none",
@@ -40,8 +54,10 @@ const useGenericTempState = create<GenericTempStates>()((set, get) => ({
 
 interface GenericPersistentStates {
   sideLists: boolean;
+  legacySideLists: boolean;
   language: LanguageType;
   showSideLists: (show: boolean) => void;
+  showLegacySideLists: (show: boolean) => void;
   setLanguage: (lang: LanguageType) => void;
 }
 
@@ -49,8 +65,10 @@ const useGenericPersistentState = create<GenericPersistentStates>()(
   persist(
     (set) => ({
       sideLists: true,
+      legacySideLists: true,
       language: "en",
       showSideLists: (show: boolean) => set(() => ({ sideLists: show })),
+      showLegacySideLists: (show) => set({ legacySideLists: show }),
       setLanguage: (lang) => set(() => ({ language: lang })),
     }),
     {

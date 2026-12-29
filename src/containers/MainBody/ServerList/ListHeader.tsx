@@ -5,24 +5,35 @@ import Text from "../../../components/Text";
 import { images } from "../../../constants/images";
 import { useGenericTempState } from "../../../states/genericStates";
 import { useTheme } from "../../../states/theme";
-import { sc } from "../../../utils/sizeScaler";
+import { defaultAppearance } from "../../../constants/defaultAppearance";
+import { tableStyles } from "./defaultTableStyles";
 
-const ListHeader = () => {
-  const { theme } = useTheme();
+const ListHeader = ({ scrollbarWidth }: { scrollbarWidth: number }) => {
+  const { theme, themeType } = useTheme();
+  const ui = defaultAppearance[themeType];
   const { searchData, setSearchData } = useGenericTempState();
   return (
-    <View style={styles.serverContainer}>
-      <View style={styles.iconContainer}>
+    <View
+      style={[
+        tableStyles.row,
+        styles.header,
+        {
+          borderBottomColor: ui.edge,
+          paddingRight: tableStyles.row.paddingRight + scrollbarWidth,
+        },
+      ]}
+    >
+      <View style={tableStyles.status}>
         <Icon
           svg
           image={images.icons.locked}
-          size={sc(20)}
+          size={15}
           color={theme.textSecondary}
         />
       </View>
-      <View style={[styles.commonFieldContainer, styles.hostNameContainer]}>
+      <View style={tableStyles.name}>
         <Pressable
-          style={[styles.commonFieldContainer, { paddingRight: 10 }]}
+          style={[styles.sort, styles.nameSort]}
           onPress={() => {
             setSearchData("sortPlayer", "none");
             setSearchData("sortPing", "none");
@@ -40,174 +51,119 @@ const ListHeader = () => {
             <Text
               bold
               size={4}
-              color={theme.primary}
+              color={ui.accent}
               style={{ marginRight: 2, top: -1 }}
             >
               {searchData.sortName === "descending" ? "↑" : "↓"}
             </Text>
           )}
-          <Text
-            semibold
-            style={{ fontSize: sc(17) }}
-            color={theme.textSecondary}
-          >
+          <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
             {t("name")}
           </Text>
         </Pressable>
       </View>
-      <View
-        style={{
-          flex: 0.5,
-          minWidth: 300,
-          flexDirection: "row",
+      <Pressable
+        style={[styles.sort, tableStyles.ping]}
+        onPress={() => {
+          setSearchData("sortPlayer", "none");
+          setSearchData("sortName", "none");
+          setSearchData("sortMode", "none");
+          if (searchData.sortPing === "none") {
+            setSearchData("sortPing", "descending");
+          } else if (searchData.sortPing === "descending") {
+            setSearchData("sortPing", "ascending");
+          } else {
+            setSearchData("sortPing", "none");
+          }
         }}
       >
-        <Pressable
-          style={[styles.commonFieldContainer, styles.pingFieldContainer]}
-          onPress={() => {
-            setSearchData("sortPlayer", "none");
-            setSearchData("sortName", "none");
-            setSearchData("sortMode", "none");
-            if (searchData.sortPing === "none") {
-              setSearchData("sortPing", "descending");
-            } else if (searchData.sortPing === "descending") {
-              setSearchData("sortPing", "ascending");
-            } else {
-              setSearchData("sortPing", "none");
-            }
-          }}
-        >
-          {searchData.sortPing !== "none" && (
-            <Text
-              bold
-              size={4}
-              color={theme.primary}
-              style={{ marginRight: 2, top: -1 }}
-            >
-              {searchData.sortPing === "descending" ? "↑" : "↓"}
-            </Text>
-          )}
+        {searchData.sortPing !== "none" && (
           <Text
-            semibold
-            style={{ fontSize: sc(17) }}
-            color={theme.textSecondary}
+            bold
+            size={4}
+            color={ui.accent}
+            style={{ marginRight: 2, top: -1 }}
           >
-            {t("ping")}
+            {searchData.sortPing === "descending" ? "↑" : "↓"}
           </Text>
-        </Pressable>
+        )}
+        <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
+          {t("ping")}
+        </Text>
+      </Pressable>
 
-        <Pressable
-          style={[styles.commonFieldContainer, styles.gameModeContainer]}
-          onPress={() => {
-            setSearchData("sortPlayer", "none");
-            setSearchData("sortPing", "none");
-            setSearchData("sortName", "none");
-            if (searchData.sortMode === "none") {
-              setSearchData("sortMode", "descending");
-            } else if (searchData.sortMode === "descending") {
-              setSearchData("sortMode", "ascending");
-            } else {
-              setSearchData("sortMode", "none");
-            }
-          }}
-        >
-          {searchData.sortMode !== "none" && (
-            <Text
-              bold
-              size={4}
-              color={theme.primary}
-              style={{ marginRight: 2, top: -1 }}
-            >
-              {searchData.sortMode === "descending" ? "↑" : "↓"}
-            </Text>
-          )}
-          <Text
-            semibold
-            style={{ fontSize: sc(17) }}
-            color={theme.textSecondary}
-          >
-            {t("mode")}
-          </Text>
-        </Pressable>
-        <Pressable
-          style={[styles.commonFieldContainer, styles.playersFieldContainer]}
-          onPress={() => {
-            setSearchData("sortPing", "none");
-            setSearchData("sortName", "none");
+      <Pressable
+        style={[styles.sort, tableStyles.mode]}
+        onPress={() => {
+          setSearchData("sortPlayer", "none");
+          setSearchData("sortPing", "none");
+          setSearchData("sortName", "none");
+          if (searchData.sortMode === "none") {
+            setSearchData("sortMode", "descending");
+          } else if (searchData.sortMode === "descending") {
+            setSearchData("sortMode", "ascending");
+          } else {
             setSearchData("sortMode", "none");
-            if (searchData.sortPlayer === "none") {
-              setSearchData("sortPlayer", "descending");
-            } else if (searchData.sortPlayer === "descending") {
-              setSearchData("sortPlayer", "ascending");
-            } else {
-              setSearchData("sortPlayer", "none");
-            }
-          }}
-        >
-          {searchData.sortPlayer !== "none" && (
-            <Text
-              bold
-              size={4}
-              color={theme.primary}
-              style={{ marginRight: 2, top: -1 }}
-            >
-              {searchData.sortPlayer === "descending" ? "↑" : "↓"}
-            </Text>
-          )}
+          }
+        }}
+      >
+        {searchData.sortMode !== "none" && (
           <Text
-            semibold
-            style={{ fontSize: sc(17) }}
-            color={theme.textSecondary}
+            bold
+            size={4}
+            color={ui.accent}
+            style={{ marginRight: 2, top: -1 }}
           >
-            {t("players")}
+            {searchData.sortMode === "descending" ? "↑" : "↓"}
           </Text>
-        </Pressable>
-      </View>
+        )}
+        <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
+          {t("mode")}
+        </Text>
+      </Pressable>
+      <Pressable
+        style={[styles.sort, tableStyles.players]}
+        onPress={() => {
+          setSearchData("sortPing", "none");
+          setSearchData("sortName", "none");
+          setSearchData("sortMode", "none");
+          if (searchData.sortPlayer === "none") {
+            setSearchData("sortPlayer", "descending");
+          } else if (searchData.sortPlayer === "descending") {
+            setSearchData("sortPlayer", "ascending");
+          } else {
+            setSearchData("sortPlayer", "none");
+          }
+        }}
+      >
+        {searchData.sortPlayer !== "none" && (
+          <Text
+            bold
+            size={4}
+            color={ui.accent}
+            style={{ marginRight: 2, top: -1 }}
+          >
+            {searchData.sortPlayer === "descending" ? "↑" : "↓"}
+          </Text>
+        )}
+        <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
+          {t("players")}
+        </Text>
+      </Pressable>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  serverContainer: {
-    height: 26,
-    paddingRight: sc(13),
-    width: "100%",
-    flexDirection: "row",
+  header: {
+    height: 30,
+    borderStartWidth: 2,
+    borderStartColor: "transparent",
+    marginBottom: 4,
+    borderBottomWidth: 1,
   },
-  iconContainer: {
-    height: sc(32),
-    width: sc(32),
-    marginRight: sc(10),
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  commonFieldContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
-    height: "100%",
-  },
-  hostNameContainer: {
-    flex: 1,
-    paddingHorizontal: 5,
-    justifyContent: "flex-start",
-  },
-  playersFieldContainer: {
-    paddingRight: 5,
-    width: 80,
-    justifyContent: "flex-end",
-  },
-  pingFieldContainer: {
-    width: 50,
-    justifyContent: "center",
-  },
-  gameModeContainer: {
-    flex: 1,
-    maxWidth: 420,
-    minWidth: 170,
-    paddingLeft: 10,
-    justifyContent: "center",
-  },
+  sort: { height: "100%", flexDirection: "row", alignItems: "center" },
+  nameSort: { flex: 1 },
 });
 
 export default ListHeader;

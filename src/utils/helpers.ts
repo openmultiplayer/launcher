@@ -118,6 +118,8 @@ export const fetchUpdateInfo = async () => {
 
   const nativeVer = await getVersion();
   const hostOS = await type();
+  useAppState.getState().setNativeAppVersionValue(nativeVer);
+  useAppState.getState().setHostOSValue(hostOS);
   const response = await getUpdateInfo();
   if (response.data) {
     const versionInfo = response.data.versions[useAppState.getState().version];
@@ -136,8 +138,6 @@ export const fetchUpdateInfo = async () => {
     }
 
     useAppState.getState().setUpdateInfo(response.data);
-    useAppState.getState().setNativeAppVersionValue(nativeVer);
-    useAppState.getState().setHostOSValue(hostOS);
   }
 
   setTimeout(async () => {
@@ -220,7 +220,8 @@ const filterServers = (
   searchData: SearchData,
   checkForPartnership: boolean
 ): Server[] => {
-  const { ompOnly, nonEmpty, unpassworded, query, languages } = searchData;
+  const { ompOnly, nonEmpty, notFull, unpassworded, query, languages } =
+    searchData;
 
   const loweredQuery = query.toLowerCase();
 
@@ -233,6 +234,9 @@ const filterServers = (
     const partnershipCheck = !checkForPartnership || server.partner;
     const nonEmptyCheck = !nonEmpty || server.playerCount > 0;
     const unpasswordedCheck = !unpassworded || !server.hasPassword;
+    const capacityCheck =
+      !notFull ||
+      (server.maxPlayers > 0 && server.playerCount < server.maxPlayers);
 
     // Language check - optimized
     const languageCheck =
@@ -249,6 +253,7 @@ const filterServers = (
       ompCheck &&
       partnershipCheck &&
       nonEmptyCheck &&
+      capacityCheck &&
       unpasswordedCheck &&
       languageCheck &&
       queryCheck
