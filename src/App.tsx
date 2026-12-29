@@ -19,6 +19,7 @@ import { DEBUG_MODE, IN_GAME, IN_GAME_PROCESS_ID } from "./constants/app";
 import LoadingScreen from "./containers/LoadingScreen";
 import NavBar from "./containers/NavBar";
 import { useIsWine, useWineCursorReset } from "./hooks/wine";
+import { useGlobalShortcuts } from "./hooks/useGlobalShortcuts";
 import WindowTitleBar from "./containers/WindowTitleBar";
 import { changeLanguage } from "./locales";
 import { useGenericPersistentState } from "./states/genericStates";
@@ -59,6 +60,7 @@ const App = memo(() => {
   const [maximized, setMaximized] = useState(false);
   const isWine = useIsWine();
   useWineCursorReset(isWine && !IN_GAME);
+  useGlobalShortcuts(!loading);
   const { theme, themeType, isLegacy } = useTheme();
   const { language } = useGenericPersistentState();
   const windowSize = useRef<PhysicalSize>();

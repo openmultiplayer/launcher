@@ -16,13 +16,14 @@ import { useTheme } from "../../states/theme";
 import Advanced from "./Tab/Advanced";
 import General from "./Tab/General";
 import Languages from "./Tab/Languages";
+import Shortcuts from "./Tab/Shortcuts";
 import Themes from "./Tab/Themes";
 import Dialog from "../Legacy/Dialog";
 import { LegacyButton } from "../Legacy/Controls";
 import { legacyColor as color } from "../Legacy/styles";
 import i18n from "../../locales";
 
-type TabType = "general" | "languages" | "themes" | "advanced";
+type TabType = "general" | "languages" | "themes" | "advanced" | "shortcuts";
 
 const SettingsModal = () => {
   const { nativeAppVersion, version } = useAppState();
@@ -38,6 +39,7 @@ const SettingsModal = () => {
       { label: t("settings_lang_tab_title"), type: "languages" },
       { label: t("settings_themes_tab_title"), type: "themes" },
       { label: t("settings_advanced_tab_title"), type: "advanced" },
+      { label: t("settings_shortcuts_tab_title"), type: "shortcuts" },
     ],
     [t, i18n.language]
   );
@@ -48,6 +50,7 @@ const SettingsModal = () => {
       languages: <Languages />,
       themes: <Themes />,
       advanced: <Advanced />,
+      shortcuts: <Shortcuts />,
     }),
     []
   );
