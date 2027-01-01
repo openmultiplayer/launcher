@@ -615,8 +615,6 @@ const LoadingScreen = ({ onEnd }: LoadingScreenProps) => {
           </>
         )}
       </View>
-      {/*  @ts-ignore */}
-      <div data-tauri-drag-region style={styles.dragRegion} />
     </View>
   );
 };
@@ -686,13 +684,6 @@ const styles = StyleSheet.create({
     textAlign: "left",
     width: "100%",
     fontSize: sc(12),
-  },
-  dragRegion: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    height: "100%",
-    width: "100%",
   },
 });
 
