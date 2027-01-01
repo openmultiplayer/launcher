@@ -59,3 +59,22 @@ export const validateServerEndpoint = (
 ): boolean => {
   return validateServerAddressIPv4(ip) && validatePort(port);
 };
+
+// Parses "host" or "host:port" from the external-join field. Returns null unless both parts are valid.
+// The host may be an IPv4 address, localhost or a domain; the default port without a colon is 7777.
+export const parseServerAddress = (
+  input: string
+): { ip: string; port: number } | null => {
+  const value = input.trim();
+  if (!value) return null;
+  const parts = value.split(":");
+  if (parts.length > 2) return null;
+  const [host, rawPort] = parts;
+  if (!host) return null;
+  const hostOk = validateServerAddressIPv4(host) || isValidDomain(host);
+  if (!hostOk) return null;
+  if (parts.length === 1) return { ip: host, port: 7777 };
+  if (!/^\d{1,5}$/.test(rawPort)) return null;
+  const port = parseInt(rawPort, 10);
+  return validatePort(port) ? { ip: host, port } : null;
+};
