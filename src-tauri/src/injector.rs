@@ -35,6 +35,14 @@ pub async fn run_samp(
     password: &str,
     custom_game_exe: &str,
 ) -> Result<()> {
+    // Check before spawning GTA so file I/O does not delay SA-MP injection.
+    let omp_file = if needs_font_fallback(omp_file, r"C:\Windows\Fonts\arial.ttf") {
+        log::warn!("Skipping omp-client 0.4.0 because its hard-coded Arial font is unavailable");
+        ""
+    } else {
+        omp_file
+    };
+
     // Prepare the command to spawn the executable
     let target_game_exe = if custom_game_exe.len() > 0 {
         custom_game_exe.to_string()
@@ -203,5 +211,20 @@ pub fn inject_dll(child: u32, dll_path: &str, times: u32, waiting_for_vorbis: bo
                 ))),
             }
         }
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn needs_font_fallback(omp_file: &str, font_path: &str) -> bool {
+    if omp_file.is_empty() || std::fs::File::open(font_path).is_ok() {
+        return false;
+    }
+
+    // Match only the affected build using the launcher's existing release checksum.
+    // Future clients may resolve the system font directory or bundle a fallback.
+    const AFFECTED_CLIENT: &str = "dd705a6c2c9a668c0c0c7ab224e36dc0";
+    match std::fs::read(omp_file) {
+        Ok(bytes) => format!("{:x}", md5::compute(bytes)) == AFFECTED_CLIENT,
+        Err(_) => false,
     }
 }
