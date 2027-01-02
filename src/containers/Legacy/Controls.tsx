@@ -16,7 +16,6 @@ import {
   type ImageStyle,
   type TextProps,
   type TextInputProps,
-  type TextStyle,
 } from "react-native";
 import { useTheme } from "../../states/theme";
 import { legacyColor as color, legacyText, webStyle } from "./styles";
@@ -57,7 +56,7 @@ export function LegacyIcon({
   disabled?: boolean;
 }) {
   const dark = useTheme((state) => state.themeType === "dark");
-  const pixelated = src.includes("icons/legacy/");
+  const pixelated = src.includes("icons/legacy/") && !src.endsWith(".svg");
   const iconSize = command && pixelated ? 16 : size;
   const filter = disabled
     ? "grayscale(1)"
@@ -149,7 +148,7 @@ export function LegacyAction({
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
+      role="button"
       onPress={onPress}
       style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [
         actionStyle,
@@ -238,74 +237,10 @@ export function LegacyCheck({
   );
 }
 
-export function LegacyNickname({
-  id,
-  value,
-  onChange,
-  onFocus,
-  onBlur,
-  suggestions,
-  onSelect,
-  inputStyle,
-  placeholder,
-  initialFocus,
-}: {
-  id: string;
-  value: string;
-  onChange: (value: string) => void;
-  onFocus: () => void;
-  onBlur: () => void;
-  suggestions: string[];
-  onSelect: (name: string) => void;
-  inputStyle?: TextStyle;
-  placeholder?: string;
-  initialFocus?: boolean;
-}) {
-  return (
-    <View>
-      <LegacyTextInput
-        nativeID={id}
-        value={value}
-        placeholder={placeholder}
-        dataSet={initialFocus ? { initialFocus: "" } : undefined}
-        onChangeText={onChange}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        style={[legacyInput, inputStyle]}
-      />
-      {suggestions.length > 0 && (
-        <View style={styles.nicknamePopup}>
-          {suggestions.map((name) => (
-            <LegacyButton
-              key={name}
-              style={nicknameOption}
-              onFocus={onFocus}
-              onBlur={onBlur}
-              onClick={() => onSelect(name)}
-            >
-              {name}
-            </LegacyButton>
-          ))}
-        </View>
-      )}
-    </View>
-  );
-}
-
 const fieldStyle = {
   display: "grid",
   gap: 5,
   marginBottom: 10,
-} satisfies CSSProperties;
-
-const nicknameOption = {
-  display: "block",
-  width: "100%",
-  textAlign: "start",
-  minHeight: 20,
-  padding: "1px 6px",
-  borderWidth: 0,
-  backgroundColor: "transparent",
 } satisfies CSSProperties;
 
 export const legacyInput = {
@@ -333,16 +268,5 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     gap: 6,
     marginTop: 12,
-  },
-  nicknamePopup: {
-    position: "absolute",
-    top: "100%",
-    left: 0,
-    right: 0,
-    zIndex: 2,
-    padding: 2,
-    backgroundColor: color.field,
-    borderWidth: 1,
-    borderColor: color.edge,
   },
 });

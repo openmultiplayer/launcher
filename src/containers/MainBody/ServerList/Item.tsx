@@ -1,8 +1,9 @@
 import { t } from "i18next";
 import { memo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Icon from "../../../components/Icon";
 import Text from "../../../components/Text";
+import WebPressable from "../../../components/WebPressable";
 import { images } from "../../../constants/images";
 import { useDraggableItem } from "../../../hooks/draggable";
 import { useContextMenu } from "../../../states/contextMenu";
@@ -27,24 +28,41 @@ import {
   serverAccents,
 } from "../../../constants/defaultAppearance";
 import { tableStyles } from "./defaultTableStyles";
-import { Server } from "../../../utils/types";
+import { getServerEndpoint, Server } from "../../../utils/types";
+import { useServerInfoSelection } from "../../../states/serverInfoSelection";
+import { useServers } from "../../../states/servers";
+import {
+  MISSING_SERVER_VALUE,
+  formatServerPing,
+  formatServerValue,
+} from "../../../utils/serverDisplay";
 
 interface IProps {
   server: Server;
   index: number;
-  isSelected?: boolean;
-  onSelect?: (server: Server) => void;
+  onSelect?: (server: Server, delayQuery?: boolean) => void;
+  tabbable?: boolean;
   isDraggable?: boolean;
   isBeingDragged?: boolean;
 }
 
 const ServerItem = memo((props: IProps) => {
-  const { server, index, isDraggable = false, isBeingDragged = false } = props;
+  const {
+    server,
+    index,
+    tabbable = false,
+    isDraggable = false,
+    isBeingDragged = false,
+  } = props;
   const { theme, themeType, isLegacy } = useTheme();
   const lastPressTime = useRef(0);
   const [hovered, setHovered] = useState(false);
   const { showPrompt, setServer } = useJoinServerPrompt();
   const { show: showContextMenu } = useContextMenu();
+  const endpoint = getServerEndpoint(server);
+  const selected = useServers((state) =>
+    state.selected ? getServerEndpoint(state.selected) === endpoint : false
+  );
 
   const { attributes, listeners, setNodeRef, isDragging, style } =
     useDraggableItem(`${server.ip}:${server.port}`, isDraggable);
@@ -68,15 +86,22 @@ const ServerItem = memo((props: IProps) => {
     }
   };
 
+  const handleFocus = () => {
+    useServerInfoSelection.getState().setActivePane("servers");
+    if (!selected) props.onSelect?.(server, true);
+  };
+
   const ui = defaultAppearance[themeType];
   const unlocked = !server.hasPassword && server.ping < PING_TIMEOUT_VALUE;
   const statusTitle = t(
     server.hasPassword ? "locked" : unlocked ? "unlocked" : "offline"
   );
+  const ping = formatServerPing(server.ping);
+  const mode = formatServerValue(server.gameMode);
+  const language = formatServerValue(server.language);
 
   if (isLegacy) {
     const hostname = server.hostname || `${server.ip}:${server.port}`;
-    const selected = !!props.isSelected;
     const cellStyle = [
       legacyGridCell,
       selected && legacyItemStyles.selectedBorder,
@@ -109,8 +134,14 @@ const ServerItem = memo((props: IProps) => {
         {...(isDraggable ? listeners : {})}
         role="row"
         aria-selected={selected}
-        tabIndex={isDraggable ? 0 : -1}
-        dataSet={{ legacyServerRow: "", legacySelected: String(selected) }}
+        tabIndex={tabbable ? 0 : -1}
+        dataSet={{
+          legacyServerRow: "",
+          legacySelected: String(selected),
+          rowIndex: String(index),
+          dragging: String(isDragging || isBeingDragged),
+        }}
+        onFocus={handleFocus}
         style={[
           legacyGridRow,
           webStyle(style ?? {}),
@@ -137,7 +168,7 @@ const ServerItem = memo((props: IProps) => {
       >
         <LegacyView
           role="gridcell"
-          accessibilityLabel={statusTitle}
+          aria-label={statusTitle}
           style={[...cellStyle, legacyItemStyles.lock]}
         >
           <LegacyTooltip title={statusTitle}>
@@ -164,18 +195,17 @@ const ServerItem = memo((props: IProps) => {
           </LegacyTooltip>
         </LegacyView>
         {valueCell(`${server.playerCount}/${server.maxPlayers}`)}
+        {valueCell(ping)}
+        {valueCell(mode, mode === MISSING_SERVER_VALUE ? undefined : mode)}
         {valueCell(
-          server.ping > 0 && server.ping < PING_TIMEOUT_VALUE
-            ? server.ping
-            : "—"
+          language,
+          language === MISSING_SERVER_VALUE ? undefined : language,
+          true
         )}
-        {valueCell(server.gameMode, server.gameMode)}
-        {valueCell(server.language, server.language, true)}
       </LegacyView>
     );
   }
 
-  const selected = !!props.isSelected;
   const accents = serverAccents[themeType];
   const metadataColor = selected
     ? accents.selectedMetadata
@@ -199,6 +229,8 @@ const ServerItem = memo((props: IProps) => {
   return (
     <div
       ref={setNodeRef}
+      data-row-index={index}
+      data-dragging={isDragging || isBeingDragged ? "true" : "false"}
       style={{
         ...style,
         opacity: isDragging || isBeingDragged ? 0.7 : 1,
@@ -206,20 +238,29 @@ const ServerItem = memo((props: IProps) => {
       }}
       {...(isDraggable ? listeners : {})}
       {...(isDraggable ? attributes : {})}
+      tabIndex={isDraggable ? (tabbable ? 0 : -1) : undefined}
+      onFocus={handleFocus}
     >
-      <Pressable
+      <WebPressable
         key={"server-item-" + index}
-        accessibilityState={{ selected }}
+        id={`server-row-${index}`}
+        aria-selected={selected}
+        tabIndex={isDraggable ? -1 : tabbable ? 0 : -1}
         style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
           tableStyles.row,
           styles.serverRow,
-          webStyle({ cursor: isDragging ? "grabbing" : "default" }),
+          webStyle({
+            cursor: isDragging ? "grabbing" : "default",
+            outlineStyle: "none",
+          }),
           {
             backgroundColor: selected
               ? accents.selectedRow
               : hovered
                 ? ui.hover
-                : theme.serverListItemBackgroundColor,
+                : index % 2
+                  ? ui.stripe
+                  : "transparent",
             borderStartColor: selected ? ui.accent : "transparent",
           },
         ]}
@@ -263,12 +304,12 @@ const ServerItem = memo((props: IProps) => {
         </View>
         <View style={tableStyles.ping}>
           <Text style={tableStyles.number} color={metadataColor}>
-            {server.ping === PING_TIMEOUT_VALUE ? "-" : server.ping}
+            {ping}
           </Text>
         </View>
         <View style={tableStyles.mode}>
           <Text style={styles.name} color={metadataColor}>
-            {server.gameMode}
+            {mode}
           </Text>
         </View>
         <View style={tableStyles.players}>
@@ -279,7 +320,7 @@ const ServerItem = memo((props: IProps) => {
             </Text>
           </Text>
         </View>
-      </Pressable>
+      </WebPressable>
     </div>
   );
 });

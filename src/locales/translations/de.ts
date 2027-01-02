@@ -108,6 +108,7 @@ export default {
   theme_color_mode: "Farbmodus",
   theme_light: "Hell",
   theme_dark: "Dunkel",
+  theme_system: "System",
   browser_select_server:
     "Wähle einen Server aus, um Spieler und Regeln zu sehen.",
   browser_no_player_list: "Spielerliste nicht verfügbar",
@@ -187,4 +188,9 @@ export default {
     "Benutzerdefinierte Spieldatei nicht gefunden",
   unable_to_find_custom_game_exe_description:
     "Die angegebene ausführbare Datei wurde im Ordner von GTA: San Andreas nicht gefunden. Prüfe den Dateinamen unter Einstellungen → Erweitert.",
+  settings_reset_application_data_confirmation_title: "Anwendungsdaten zurücksetzen?",
+  settings_reset_application_data_confirmation_description: "Alle Launcher-Einstellungen und Serverlisten werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+  reset: "Zurücksetzen",
+  show_password: "Passwort anzeigen",
+  hide_password: "Passwort ausblenden",
 };

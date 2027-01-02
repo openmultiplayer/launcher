@@ -9,12 +9,19 @@ const layouts = [
   { id: "default", label: "theme_default" },
   { id: "samp-legacy", label: "theme_samp_legacy" },
 ] as const;
-const modes = ["light", "dark"] as const;
+const modes = ["system", "light", "dark"] as const;
 
 export default function Themes() {
   const { t } = useTranslation();
-  const { layout, setLayout, themeType, setTheme, theme, isLegacy } =
-    useTheme();
+  const {
+    layout,
+    setLayout,
+    themeType,
+    themePreference,
+    setTheme,
+    theme,
+    isLegacy,
+  } = useTheme();
   const ui = defaultAppearance[themeType];
   const accent = isLegacy ? theme.primary : ui.accent;
   const labelFont = isLegacy ? pickerText : defaultPickerText;
@@ -32,7 +39,7 @@ export default function Themes() {
       <View
         style={styles.layouts}
         role="radiogroup"
-        accessibilityLabel={t("theme_layout")}
+        aria-label={t("theme_layout")}
       >
         {layouts.map(({ id, label }) => {
           const selected = layout === id;
@@ -92,7 +99,7 @@ export default function Themes() {
           !isLegacy && { backgroundColor: ui.inputFill },
         ]}
         role="radiogroup"
-        accessibilityLabel={t("theme_color_mode")}
+        aria-label={t("theme_color_mode")}
       >
         {modes.map((mode) => (
           <label
@@ -101,21 +108,24 @@ export default function Themes() {
               ...labelFont,
               ...(!isLegacy && {
                 ...modeOption,
-                backgroundColor: themeType === mode ? ui.selected : undefined,
+                backgroundColor:
+                  themePreference === mode ? ui.selected : undefined,
               }),
               color:
-                !isLegacy && themeType === mode ? ui.accent : theme.textPrimary,
+                !isLegacy && themePreference === mode
+                  ? ui.accent
+                  : theme.textPrimary,
             }}
           >
             <input
               type="radio"
               name="launcher-color-mode"
               value={mode}
-              checked={themeType === mode}
+              checked={themePreference === mode}
               style={radioStyle}
               onChange={() => setTheme(mode)}
             />
-            {t(mode === "light" ? "theme_light" : "theme_dark")}
+            {t(`theme_${mode}`)}
           </label>
         ))}
       </View>

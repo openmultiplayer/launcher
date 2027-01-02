@@ -131,6 +131,7 @@ export default {
   theme_color_mode: "Spalvų režimas",
   theme_light: "Šviesus",
   theme_dark: "Tamsus",
+  theme_system: "Sistema",
   browser_select_server:
     "Pasirinkite serverį, kad matytumėte jo žaidėjus ir taisykles.",
   browser_no_player_list: "Žaidėjų sąrašas nepasiekiamas",
@@ -191,4 +192,9 @@ export default {
     "Serveriai: {{servers}} · Žaidėjai: {{players}} · Iš viso vietų: {{slots}}",
   legacy_totals_many:
     "Serveriai: {{servers}} · Žaidėjai: {{players}} · Iš viso vietų: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Iš naujo nustatyti programos duomenis?",
+  settings_reset_application_data_confirmation_description: "Visi paleidiklio nustatymai ir serverių sąrašai bus ištrinti. Šio veiksmo atšaukti negalima.",
+  reset: "Atstatyti",
+  show_password: "Rodyti slaptažodį",
+  hide_password: "Slėpti slaptažodį",
 };

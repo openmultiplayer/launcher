@@ -1,15 +1,13 @@
 import { StyleSheet } from "react-native";
 import { defaultSize } from "../constants/defaultAppearance";
+import { webStyle } from "../containers/Legacy/styles";
 
 export const defaultDialogStyles = StyleSheet.create({
-  panel: {
+  panel: webStyle({
     borderRadius: defaultSize.panelRadius,
     maxWidth: "100%",
-    shadowColor: "#080913",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.24,
-    shadowRadius: 24,
-  },
+    boxShadow: "0 8px 24px #0809133d",
+  }),
   close: {
     position: "absolute",
     top: 9,

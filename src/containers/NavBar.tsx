@@ -1,11 +1,11 @@
 import { memo, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next"; // ✅ use this instead
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Icon from "../components/Icon";
+import NicknameAutocomplete from "../components/NicknameAutocomplete";
 import TabBar from "../components/TabBar";
 import { images } from "../constants/images";
 import { defaultAppearance, defaultSize } from "../constants/defaultAppearance";
-import { useRecentNicknames } from "../hooks/useRecentNicknames";
 import { useGenericTempState } from "../states/genericStates";
 import { useSettings } from "../states/settings";
 import { useTheme } from "../states/theme";
@@ -16,11 +16,9 @@ const NavBar = memo(() => {
   const { t, i18n } = useTranslation();
   const { theme, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
-  const { nickName, setNickName, recentNicknames } = useSettings();
+  const { nickName, setNickName, recentNicknames, removeRecentNickname } =
+    useSettings();
   const { setListType, listType } = useGenericTempState();
-
-  const { dropdownOpen, openDropdown, closeDropdown, selectNickname } =
-    useRecentNicknames(setNickName);
 
   const tabList = useMemo(
     () => [
@@ -48,33 +46,9 @@ const NavBar = memo(() => {
     [t, i18n.language]
   );
 
-  const dynamicStyles = useMemo(
-    () => ({
-      nicknameIcon: [
-        styles.nicknameIconContainer,
-        { backgroundColor: "transparent" },
-      ],
-      nicknameInput: {
-        fontFamily: "Proxima Nova Regular",
-        backgroundColor: "transparent",
-        color: theme.textPrimary,
-        fontSize: 14,
-        width: 140,
-        height: defaultSize.control - 2,
-        paddingRight: 8,
-      },
-    }),
-    [theme]
-  );
-
   const handleTabChange = useCallback(
     (type: string) => setListType(type as ListType),
     [setListType]
-  );
-
-  const handleNicknameChange = useCallback(
-    (text: string) => setNickName(text),
-    [setNickName]
   );
 
   return (
@@ -85,7 +59,7 @@ const NavBar = memo(() => {
           id="default-nickname-field"
           style={[styles.nicknameContainer, { backgroundColor: ui.inputFill }]}
         >
-          <View style={dynamicStyles.nicknameIcon}>
+          <View style={styles.nicknameIconContainer}>
             <Icon
               title={t("nickname")}
               image={images.icons.nickname}
@@ -93,46 +67,18 @@ const NavBar = memo(() => {
               color={theme.textSecondary}
             />
           </View>
-          <View style={styles.nicknameInputWrapper}>
-            <TextInput
-              value={nickName}
-              onChangeText={handleNicknameChange}
-              onFocus={openDropdown}
-              onBlur={closeDropdown}
-              placeholder={`${t("nickname")}...`}
-              placeholderTextColor={theme.textSecondary}
-              style={dynamicStyles.nicknameInput}
-            />
-            {dropdownOpen && recentNicknames.length > 0 && (
-              <View
-                style={[
-                  styles.dropdown,
-                  {
-                    backgroundColor: theme.itemBackgroundColor,
-                    borderColor: ui.edge,
-                  },
-                ]}
-              >
-                {recentNicknames.map((name) => (
-                  <Pressable
-                    key={name}
-                    onPress={() => selectNickname(name)}
-                    style={styles.dropdownItem}
-                  >
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        styles.dropdownItemText,
-                        { color: theme.textPrimary },
-                      ]}
-                    >
-                      {name}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </View>
+          <NicknameAutocomplete
+            inline
+            value={nickName}
+            onChange={setNickName}
+            suggestions={recentNicknames}
+            onRemove={removeRecentNickname}
+            placeholder={`${t("nickname")}...`}
+            ariaLabel={t("nickname")}
+            menuWidth={190}
+            menuAlign="end"
+            style={{ width: 140, height: defaultSize.control - 2 }}
+          />
         </View>
       </View>
     </View>
@@ -173,27 +119,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 1,
     flexDirection: "row",
     alignItems: "center",
-  },
-  nicknameInputWrapper: {
-    position: "relative",
-  },
-  dropdown: {
-    position: "absolute",
-    top: defaultSize.control + 3,
-    left: 0,
-    width: 140,
-    borderRadius: sc(5),
-    borderWidth: 1,
-    overflow: "hidden",
-    zIndex: 100,
-  },
-  dropdownItem: {
-    paddingHorizontal: sc(8),
-    paddingVertical: sc(7),
-  },
-  dropdownItemText: {
-    fontFamily: "Proxima Nova Regular",
-    fontSize: sc(15),
   },
   nicknameIconContainer: {
     height: 28,

@@ -109,6 +109,7 @@ export default {
   theme_color_mode: "Tryb kolorów",
   theme_light: "Jasny",
   theme_dark: "Ciemny",
+  theme_system: "System",
   browser_select_server: "Wybierz serwer, aby zobaczyć jego graczy i reguły.",
   browser_no_player_list: "Lista graczy jest niedostępna",
   legacy_file: "Plik",
@@ -187,4 +188,9 @@ export default {
     "Serwery: {{servers}} · Gracze: {{players}} · Miejsca łącznie: {{slots}}",
   legacy_totals_many:
     "Serwery: {{servers}} · Gracze: {{players}} · Miejsca łącznie: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Zresetować dane aplikacji?",
+  settings_reset_application_data_confirmation_description: "Wszystkie ustawienia launchera i listy serwerów zostaną usunięte. Tej operacji nie można cofnąć.",
+  reset: "Zresetuj",
+  show_password: "Pokaż hasło",
+  hide_password: "Ukryj hasło",
 };

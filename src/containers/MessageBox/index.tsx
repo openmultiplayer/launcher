@@ -1,7 +1,7 @@
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
-import * as Animatable from "react-native-animatable";
+import { memo, useCallback, useMemo } from "react";
+import { StyleSheet, View } from "react-native";
 import Icon from "../../components/Icon";
+import HoverPressable, { tintHover } from "../../components/HoverPressable";
 import StaticModal from "../../components/StaticModal";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import { defaultAppearance } from "../../constants/defaultAppearance";
@@ -13,31 +13,16 @@ import { useMessageBox } from "../../states/messageModal";
 import { useTheme } from "../../states/theme";
 import { sc } from "../../utils/sizeScaler";
 import { Log } from "../../utils/logger";
+import { useModalPresence } from "../../hooks/useModalPresence";
 
 const MessageBox = memo(() => {
   const { args, visible, hideMessageBox } = useMessageBox();
+  const { mounted, closing } = useModalPresence(visible);
   const { theme, isLegacy, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
-  const modalRef = useRef<Animatable.View>(null);
-  const hasShownRef = useRef(false);
-
-  // Reset animation state when modal becomes visible
-  useEffect(() => {
-    if (visible && !hasShownRef.current) {
-      hasShownRef.current = true;
-    } else if (!visible) {
-      hasShownRef.current = false;
-    }
-  }, [visible]);
 
   const handleClose = useCallback(() => {
-    if (modalRef.current) {
-      modalRef.current.zoomOut?.(300).then(() => {
-        hideMessageBox();
-      });
-    } else {
-      hideMessageBox();
-    }
+    hideMessageBox();
   }, [hideMessageBox]);
 
   const handleButtonPress = useCallback(
@@ -79,14 +64,18 @@ const MessageBox = memo(() => {
     };
   }, [args, ui.dialogSurface]);
 
-  // Early return with better condition
-  if (!visible || !args) {
+  if (!mounted) {
     return null;
   }
 
   if (isLegacy)
     return (
-      <Dialog title={args.title} onClose={handleClose} priority>
+      <Dialog
+        title={args.title}
+        onClose={handleClose}
+        priority
+        closing={closing}
+      >
         <LegacyText style={{ marginVertical: 11 }}>
           {args.description}
         </LegacyText>
@@ -103,11 +92,8 @@ const MessageBox = memo(() => {
     );
 
   return (
-    <StaticModal label={args.title} onDismiss={handleClose}>
-      <Animatable.View
-        ref={modalRef}
-        animation="zoomInUp"
-        duration={500}
+    <StaticModal label={args.title} onDismiss={handleClose} closing={closing}>
+      <View
         style={[
           defaultDialogStyles.panel,
           styles.container,
@@ -136,7 +122,7 @@ const MessageBox = memo(() => {
           {args.buttons?.map((button, index) => {
             const isPrimary = index === args.buttons.length - 1;
             return (
-              <TouchableOpacity
+              <HoverPressable
                 key={`message-box-button-${button.title}-${index}`}
                 style={[
                   styles.button,
@@ -145,10 +131,11 @@ const MessageBox = memo(() => {
                     backgroundColor: isPrimary ? theme.primary : ui.controlFill,
                   },
                 ]}
+                hoverStyle={isPrimary ? tintHover : undefined}
                 onPress={() => handleButtonPress(button)}
                 accessible
-                accessibilityRole="button"
-                accessibilityLabel={button.title}
+                role="button"
+                aria-label={button.title}
               >
                 <Text
                   semibold
@@ -157,27 +144,27 @@ const MessageBox = memo(() => {
                 >
                   {button.title}
                 </Text>
-              </TouchableOpacity>
+              </HoverPressable>
             );
           }) || []}
         </View>
-        <TouchableOpacity
+        <HoverPressable
           style={[
             defaultDialogStyles.close,
             { backgroundColor: ui.controlFill },
           ]}
           onPress={handleClose}
           accessible
-          accessibilityRole="button"
-          accessibilityLabel="Close dialog"
+          role="button"
+          aria-label="Close dialog"
         >
           <Icon
             image={images.icons.close}
             size={sc(20)}
             color={theme.textSecondary}
           />
-        </TouchableOpacity>
-      </Animatable.View>
+        </HoverPressable>
+      </View>
     </StaticModal>
   );
 });

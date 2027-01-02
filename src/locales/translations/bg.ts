@@ -132,6 +132,7 @@ export default {
   theme_color_mode: "Цветови режим",
   theme_light: "Светъл",
   theme_dark: "Тъмен",
+  theme_system: "Системен",
   browser_select_server:
     "Изберете сървър, за да видите играчите и правилата му.",
   browser_no_player_list: "Списъкът с играчи не е наличен",
@@ -186,4 +187,9 @@ export default {
   settings_model_cache_folder_label: "Папка за кеша на моделите",
   settings_model_cache_folder_error:
     "Папката за кеша на моделите не можа да бъде обновена",
+  settings_reset_application_data_confirmation_title: "Нулиране на данните на приложението?",
+  settings_reset_application_data_confirmation_description: "Всички настройки на стартера и списъците със сървъри ще бъдат изчистени. Това действие е необратимо.",
+  reset: "Нулиране",
+  show_password: "Покажи паролата",
+  hide_password: "Скрий паролата",
 };

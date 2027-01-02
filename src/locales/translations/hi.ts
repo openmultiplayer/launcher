@@ -83,6 +83,7 @@ export default {
   theme_color_mode: "रंग मोड",
   theme_light: "हल्का",
   theme_dark: "गहरा",
+  theme_system: "सिस्टम",
   browser_select_server:
     "खिलाड़ियों और नियमों को देखने के लिए कोई सर्वर चुनें।",
   browser_no_player_list: "खिलाड़ियों की सूची उपलब्ध नहीं है",
@@ -180,4 +181,9 @@ export default {
     "गेम की कस्टम निष्पादन योग्य फ़ाइल नहीं मिली",
   unable_to_find_custom_game_exe_description:
     "दी गई निष्पादन योग्य फ़ाइल GTA: San Andreas के फ़ोल्डर में नहीं मिली। सेटिंग्स → उन्नत में फ़ाइल का नाम जाँचें।",
+  settings_reset_application_data_confirmation_title: "एप्लिकेशन डेटा रीसेट करें?",
+  settings_reset_application_data_confirmation_description: "सभी लॉन्चर सेटिंग्स और सर्वर सूचियाँ साफ़ कर दी जाएँगी। यह कार्रवाई वापस नहीं ली जा सकती।",
+  reset: "रीसेट करें",
+  show_password: "पासवर्ड दिखाएँ",
+  hide_password: "पासवर्ड छिपाएँ",
 };

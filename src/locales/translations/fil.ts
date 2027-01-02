@@ -134,6 +134,7 @@ export default {
   theme_color_mode: "Mode ng kulay",
   theme_light: "Maliwanag",
   theme_dark: "Madilim",
+  theme_system: "Sistema",
   browser_select_server:
     "Pumili ng server para makita ang mga manlalaro at patakaran nito.",
   browser_no_player_list: "Hindi available ang listahan ng mga manlalaro",
@@ -191,4 +192,9 @@ export default {
   settings_model_cache_folder_label: "Folder ng cache ng modelo",
   settings_model_cache_folder_error:
     "Hindi ma-update ang folder ng cache ng modelo",
+  settings_reset_application_data_confirmation_title: "I-reset ang data ng aplikasyon?",
+  settings_reset_application_data_confirmation_description: "Buburahin ang lahat ng setting ng launcher at listahan ng server. Hindi na mababawi pa ang aksiyong ito.",
+  reset: "I-reset",
+  show_password: "Ipakita ang password",
+  hide_password: "Itago ang password",
 };

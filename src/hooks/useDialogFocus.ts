@@ -13,6 +13,14 @@ export function useDialogFocus(onDismiss: () => void) {
       dialog?.querySelector<HTMLElement>("[data-initial-focus]") ?? dialog
     )?.focus();
     return () => {
+      const active = document.activeElement;
+      if (
+        active &&
+        active !== document.body &&
+        active !== opener &&
+        !dialog?.contains(active)
+      )
+        return;
       if (opener?.isConnected && opener !== document.body) opener.focus();
       else document.querySelector<HTMLElement>("#legacy-grid")?.focus();
     };
@@ -21,6 +29,8 @@ export function useDialogFocus(onDismiss: () => void) {
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.defaultPrevented) return;
     if (event.key === "Escape") {
+      if (ref.current?.querySelector('[role="combobox"][aria-expanded="true"]'))
+        return;
       event.preventDefault();
       event.stopPropagation();
       onDismiss();

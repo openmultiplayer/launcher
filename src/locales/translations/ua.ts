@@ -104,6 +104,7 @@ export default {
   theme_color_mode: "Режим кольору",
   theme_light: "Світлий",
   theme_dark: "Темний",
+  theme_system: "Системний",
   browser_select_server:
     "Виберіть сервер, щоб переглянути його гравців і правила.",
   browser_no_player_list: "Список гравців недоступний",
@@ -183,4 +184,9 @@ export default {
     "Сервери: {{servers}} · Гравці: {{players}} · Усього місць: {{slots}}",
   legacy_totals_many:
     "Сервери: {{servers}} · Гравці: {{players}} · Усього місць: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Скинути дані програми?",
+  settings_reset_application_data_confirmation_description: "Усі налаштування лаунчера та списки серверів буде очищено. Цю дію неможливо скасувати.",
+  reset: "Скинути",
+  show_password: "Показать пароль",
+  hide_password: "Приховати пароль",
 };

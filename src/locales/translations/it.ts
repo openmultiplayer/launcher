@@ -133,6 +133,7 @@ export default {
   theme_color_mode: "Modalità colore",
   theme_light: "Chiaro",
   theme_dark: "Scuro",
+  theme_system: "Sistema",
   browser_select_server: "Seleziona un server per vedere giocatori e regole.",
   browser_no_player_list: "Elenco giocatori non disponibile",
   legacy_file: "File",
@@ -189,4 +190,9 @@ export default {
     "Impossibile aggiornare la cartella della cache dei modelli",
   legacy_totals_many:
     "Server: {{servers}} · Giocatori: {{players}} · Posti totali: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Ripristinare i dati dell'applicazione?",
+  settings_reset_application_data_confirmation_description: "Tutte le impostazioni del launcher e gli elenchi dei server verranno cancellati. Questa azione non può essere annullata.",
+  reset: "Ripristina",
+  show_password: "Mostra password",
+  hide_password: "Nascondi password",
 };

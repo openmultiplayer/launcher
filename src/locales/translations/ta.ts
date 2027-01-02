@@ -110,6 +110,7 @@ export default {
   theme_color_mode: "நிறப் பயன்முறை",
   theme_light: "ஒளி",
   theme_dark: "இருள்",
+  theme_system: "அமைப்பு",
   browser_select_server:
     "வீரர்களையும் விதிகளையும் பார்க்க ஒரு சேவையகத்தைத் தேர்ந்தெடுக்கவும்.",
   browser_no_player_list: "வீரர் பட்டியல் கிடைக்கவில்லை",
@@ -193,4 +194,9 @@ export default {
     "தனிப்பயன் விளையாட்டு இயக்கக் கோப்பு கிடைக்கவில்லை",
   unable_to_find_custom_game_exe_description:
     "குறிப்பிட்ட இயக்கக் கோப்பு GTA: San Andreas கோப்புறையில் கிடைக்கவில்லை. அமைப்புகள் → மேம்பட்டவை பகுதியில் அதன் பெயரைச் சரிபார்க்கவும்.",
+  settings_reset_application_data_confirmation_title: "பயன்பாட்டுத் தரவை மீட்டமைக்கவா?",
+  settings_reset_application_data_confirmation_description: "அனைத்து லாஞ்சர் அமைப்புகளும் சேவையகப் பட்டியல்களும் அழிக்கப்படும். இந்தச் செயலைத் திரும்பப் பெற முடியாது.",
+  reset: "மீட்டமை",
+  show_password: "கடவுச்சொல்லைக் காட்டு",
+  hide_password: "கடவுச்சொல்லை மறைக்கவும்",
 };

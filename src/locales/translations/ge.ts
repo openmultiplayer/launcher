@@ -129,6 +129,7 @@ export default {
   theme_color_mode: "ფერის რეჟიმი",
   theme_light: "ღია",
   theme_dark: "მუქი",
+  theme_system: "სისტემა",
   browser_select_server: "მოთამაშეებისა და წესების სანახავად აირჩიეთ სერვერი.",
   browser_no_player_list: "მოთამაშეთა სია მიუწვდომელია",
   legacy_file: "ფაილი",
@@ -182,4 +183,9 @@ export default {
   settings_model_cache_folder_label: "მოდელების ქეშის საქაღალდე",
   settings_model_cache_folder_error:
     "მოდელების ქეშის საქაღალდის განახლება ვერ მოხერხდა",
+  settings_reset_application_data_confirmation_title: "აპლიკაციის მონაცემების დარესეტება?",
+  settings_reset_application_data_confirmation_description: "ყველა ლაუნჩერის პარამეტრი და სერვერების სია წაიშლება. ამ მოქმედების გაუქმება შეუძლებელია.",
+  reset: "დარესეტება",
+  show_password: "პაროლის ჩვენება",
+  hide_password: "პაროლის დამალვა",
 };

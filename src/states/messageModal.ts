@@ -39,15 +39,7 @@ const useMessageBox = create<MessageModalState>()((set) => ({
           : MESSAGE_BOX_BUTTON_WIDTH,
       },
     })),
-  hideMessageBox: () =>
-    set(() => ({
-      visible: false,
-      args: {
-        title: "",
-        description: "",
-        buttons: [],
-      },
-    })),
+  hideMessageBox: () => set(() => ({ visible: false })),
 }));
 
 export { useMessageBox };

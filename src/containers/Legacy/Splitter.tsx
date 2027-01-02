@@ -69,7 +69,6 @@ export default function Splitter({
       onDoubleClick={() => adjust(initial)}
     >
       <View
-        pointerEvents="none"
         style={[
           styles.handle,
           axis === "x" ? styles.vertical : styles.horizontal,
@@ -84,6 +83,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     backgroundColor: color.edge,
     borderRadius: 2,
+    pointerEvents: "none",
   },
   vertical: { top: "30%", bottom: "30%", left: 3, right: 3 },
   horizontal: { top: 3, bottom: 3, left: "30%", right: "30%" },

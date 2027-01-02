@@ -1,13 +1,10 @@
 import { memo } from "react";
-import {
-  StyleProp,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from "react-native";
+import { StyleProp, StyleSheet, ViewStyle } from "react-native";
 import { defaultAppearance, defaultSize } from "../constants/defaultAppearance";
+import { LegacyView } from "../containers/Legacy/styles";
 import { useTheme } from "../states/theme";
+import { handleTabListKeyDown } from "../utils/tabKeyboard";
+import HoverPressable from "./HoverPressable";
 import Icon from "./Icon";
 import Text from "./Text";
 
@@ -27,17 +24,27 @@ interface TabBarProps {
 const TabBar = memo<TabBarProps>(({ onChange, list, selected, style }) => {
   const { theme, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
+  const values = list.map((item) => item.type);
 
   return (
-    <View style={[styles.listing, style]}>
+    <LegacyView
+      role="tablist"
+      style={[styles.listing, style]}
+      onKeyDown={(event) =>
+        handleTabListKeyDown(event, values, selected, onChange)
+      }
+    >
       {list.map((item) => {
         const active = selected === item.type;
         const ink = active ? ui.accent : theme.textSecondary;
         return (
-          <TouchableOpacity
+          <HoverPressable
             key={item.type}
-            disabled={active}
-            accessibilityState={{ selected: active }}
+            role="tab"
+            aria-selected={active}
+            tabIndex={0}
+            hoverStyle={active ? {} : undefined}
+            pressedStyle={active ? {} : undefined}
             style={[
               styles.tab,
               {
@@ -53,10 +60,10 @@ const TabBar = memo<TabBarProps>(({ onChange, list, selected, style }) => {
             <Text semibold color={ink} style={styles.label}>
               {item.label}
             </Text>
-          </TouchableOpacity>
+          </HoverPressable>
         );
       })}
-    </View>
+    </LegacyView>
   );
 });
 

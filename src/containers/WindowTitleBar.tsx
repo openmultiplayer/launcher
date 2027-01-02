@@ -4,14 +4,9 @@ import { invoke } from "@tauri-apps/api";
 import { appWindow } from "@tauri-apps/api/window";
 import { useTranslation } from "react-i18next";
 import { memo, useCallback, useMemo } from "react";
-import {
-  ColorValue,
-  Pressable,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ColorValue, StyleSheet, View } from "react-native";
 import Icon from "../components/Icon";
+import HoverPressable from "../components/HoverPressable";
 import Text from "../components/Text";
 import { IN_GAME, IN_GAME_PROCESS_ID } from "../constants/app";
 import { images } from "../constants/images";
@@ -42,26 +37,27 @@ const NativeWindowTitleBarButtons = memo<NativeButtonProps>(
     );
 
     const pressableStyle = useMemo(
-      () => ({
-        height: "100%",
-        width: "100%",
-        justifyContent: "center" as const,
-        alignItems: "center" as const,
-      }),
+      () =>
+        ({
+          height: "100%",
+          width: "100%",
+          justifyContent: "center" as const,
+          alignItems: "center" as const,
+          borderRadius: sc(3),
+        }) as const,
       []
     );
 
     return (
       <div className="titlebar-button" style={buttonStyle}>
-        {/* @ts-ignore */}
-        <Pressable style={pressableStyle} onPress={onPress}>
+        <HoverPressable style={pressableStyle} onPress={onPress}>
           <Icon
             title={title}
             image={image}
             size={iconSize}
             color={theme.textPrimary}
           />
-        </Pressable>
+        </HoverPressable>
       </div>
     );
   }
@@ -105,19 +101,20 @@ const CustomWindowTitleBarButtons = memo<CustomButtonProps>(
     );
 
     const pressableStyle = useMemo(
-      () => ({
-        height: "100%",
-        width: "100%",
-        justifyContent: "center" as const,
-        alignItems: "center" as const,
-      }),
+      () =>
+        ({
+          height: "100%",
+          width: "100%",
+          justifyContent: "center" as const,
+          alignItems: "center" as const,
+          borderRadius: defaultSize.radius,
+        }) as const,
       []
     );
 
     return (
       <div className={className} style={containerStyle}>
-        {/* @ts-ignore */}
-        <Pressable style={pressableStyle} onPress={onPress}>
+        <HoverPressable style={pressableStyle} onPress={onPress}>
           <Icon
             svg={isSvg}
             title={title}
@@ -125,7 +122,7 @@ const CustomWindowTitleBarButtons = memo<CustomButtonProps>(
             size={iconSize}
             color={color}
           />
-        </Pressable>
+        </HoverPressable>
       </div>
     );
   }
@@ -133,7 +130,7 @@ const CustomWindowTitleBarButtons = memo<CustomButtonProps>(
 
 const WindowTitleBar = memo(() => {
   const { t, i18n } = useTranslation();
-  const { theme, themeType, setTheme, isLegacy } = useTheme();
+  const { theme, themePreference, cycleTheme, isLegacy } = useTheme();
   const { show: showSettings } = useSettingsModal();
 
   const containerStyles = useMemo(
@@ -144,6 +141,7 @@ const WindowTitleBar = memo(() => {
         flexDirection: "row" as const,
         justifyContent: "space-between" as const,
         alignItems: "center" as const,
+        userSelect: "none" as const,
         paddingTop: 9,
         paddingHorizontal: defaultSize.gutter,
         paddingBottom: 8,
@@ -196,6 +194,9 @@ const WindowTitleBar = memo(() => {
         // @ts-ignore
         filter: `drop-shadow(0 0 20px ${theme.primary}44)`,
       },
+      reconnectHover: webStyle({
+        filter: `drop-shadow(0 0 20px ${theme.primary}44) brightness(1.08)`,
+      }),
     }),
     [theme.itemBackgroundColor, theme.primary]
   );
@@ -208,8 +209,8 @@ const WindowTitleBar = memo(() => {
   }, []);
 
   const handleThemeToggle = useCallback(() => {
-    setTheme(themeType === "dark" ? "light" : "dark");
-  }, [themeType, setTheme]);
+    cycleTheme();
+  }, [cycleTheme]);
 
   const handleMinimize = useCallback(() => {
     appWindow.minimize();
@@ -237,8 +238,12 @@ const WindowTitleBar = memo(() => {
 
   const themeIcon = useMemo(
     () =>
-      themeType === "dark" ? images.icons.lightTheme : images.icons.darkTheme,
-    [themeType]
+      themePreference === "light"
+        ? images.icons.lightTheme
+        : themePreference === "dark"
+          ? images.icons.darkTheme
+          : images.icons.systemTheme,
+    [themePreference]
   );
 
   const buttonTitles = useMemo(() => {
@@ -258,7 +263,7 @@ const WindowTitleBar = memo(() => {
         dataSet={{ tauriDragRegion: "" }}
         style={legacyCaption.bar}
       >
-        <View pointerEvents="none">
+        <View style={{ pointerEvents: "none" }}>
           <LegacyIcon src={images.icons.omp} size={18} />
         </View>
         <LegacyText style={legacyCaption.title}>Open Multiplayer</LegacyText>
@@ -310,19 +315,20 @@ const WindowTitleBar = memo(() => {
         {IN_GAME && (
           // @ts-ignore
           <View style={containerStyles.inputs}>
-            <TouchableOpacity
+            <HoverPressable
               onPress={handleReconnect}
+              hoverStyle={containerStyles.reconnectHover}
               // @ts-ignore
               style={containerStyles.reconnectButton}
             >
               <Text style={{ fontSize: sc(18) }} color="white" semibold>
                 {buttonTitles.reconnect}
               </Text>
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         )}
         <CustomWindowTitleBarButtons
-          title=""
+          title={t(`theme_${themePreference}`)}
           iconSize={21}
           image={themeIcon}
           color={theme.textSecondary}
@@ -338,7 +344,7 @@ const WindowTitleBar = memo(() => {
               marginRight={12}
               color={theme.textSecondary}
               backgroundColor={theme.itemBackgroundColor}
-              onPress={showSettings}
+              onPress={() => showSettings()}
             />
             <NativeWindowTitleBarButtons
               title={buttonTitles.minimize}
@@ -390,13 +396,16 @@ const captionButton = {
 const legacyCaption = StyleSheet.create({
   bar: webStyle({
     height: 30,
-    flex: "0 0 30px",
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 30,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     paddingInlineStart: 10,
     backgroundColor: color.caption,
-    borderBottom: `1px solid ${color.edge}`,
+    borderBottomWidth: 1,
+    borderBottomColor: color.edge,
     userSelect: "none",
   }),
   title: webStyle({

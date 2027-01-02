@@ -130,6 +130,7 @@ export default {
   theme_color_mode: "Цветовой режим",
   theme_light: "Светлый",
   theme_dark: "Тёмный",
+  theme_system: "Системный",
   browser_select_server:
     "Выберите сервер, чтобы увидеть его игроков и правила.",
   browser_no_player_list: "Список игроков недоступен",
@@ -187,4 +188,9 @@ export default {
     "Серверы: {{servers}} · Игроки: {{players}} · Всего мест: {{slots}}",
   legacy_totals_many:
     "Серверы: {{servers}} · Игроки: {{players}} · Всего мест: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Сбросить данные приложения?",
+  settings_reset_application_data_confirmation_description: "Все настройки лаунчера и списки серверов будут удалены. Это действие нельзя отменить.",
+  reset: "Сбросить",
+  show_password: "Показать пароль",
+  hide_password: "Скрыть пароль",
 };

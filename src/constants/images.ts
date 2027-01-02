@@ -35,9 +35,13 @@ export const images = {
     clean: "icons/clean.png",
     darkTheme: "icons/darktheme.svg",
     lightTheme: "icons/lighttheme.svg",
+    systemTheme: "icons/systemtheme.svg",
     link: "icons/link.svg",
     ip: "icons/ip.svg",
     mode: "icons/mode.svg",
     discord: "icons/discord.svg",
+    eye: "icons/eye.svg",
+    eyeOff: "icons/eye_off.svg",
+    imageFailed: "icons/image_failed.svg",
   },
 };

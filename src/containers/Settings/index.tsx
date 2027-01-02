@@ -1,8 +1,9 @@
 import { shell } from "@tauri-apps/api";
 import { t } from "i18next";
-import { useCallback, useMemo, useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { useCallback, useMemo } from "react";
+import { StyleSheet, View } from "react-native";
 import Icon from "../../components/Icon";
+import HoverPressable from "../../components/HoverPressable";
 import StaticModal from "../../components/StaticModal";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
 import { defaultAppearance } from "../../constants/defaultAppearance";
@@ -11,28 +12,28 @@ import Text from "../../components/Text";
 import { images } from "../../constants/images";
 import { useAppState } from "../../states/app";
 import { useGenericPersistentState } from "../../states/genericStates";
-import { useSettingsModal } from "../../states/settingsModal";
+import { useSettingsModal, type SettingsTab } from "../../states/settingsModal";
 import { useTheme } from "../../states/theme";
+import { useModalPresence } from "../../hooks/useModalPresence";
 import Advanced from "./Tab/Advanced";
 import General from "./Tab/General";
 import Languages from "./Tab/Languages";
 import Themes from "./Tab/Themes";
 import Dialog from "../Legacy/Dialog";
 import { LegacyButton } from "../Legacy/Controls";
-import { legacyColor as color } from "../Legacy/styles";
+import { LegacyView, legacyColor as color } from "../Legacy/styles";
 import i18n from "../../locales";
-
-type TabType = "general" | "languages" | "themes" | "advanced";
+import { handleTabListKeyDown } from "../../utils/tabKeyboard";
 
 const SettingsModal = () => {
   const { nativeAppVersion, version } = useAppState();
   const { theme, isLegacy, themeType } = useTheme();
   const ui = defaultAppearance[themeType];
-  const { hide, visible } = useSettingsModal();
-  const [selectedTab, setSelectedTab] = useState<TabType>("general");
+  const { hide, visible, tab: selectedTab, setTab } = useSettingsModal();
+  const { mounted, closing } = useModalPresence(visible);
   const { language } = useGenericPersistentState();
 
-  const tabs = useMemo(
+  const tabs = useMemo<{ label: string; type: SettingsTab }[]>(
     () => [
       { label: t("settings_general_tab_title"), type: "general" },
       { label: t("settings_lang_tab_title"), type: "languages" },
@@ -52,9 +53,12 @@ const SettingsModal = () => {
     []
   );
 
-  const handleTabChange = useCallback((type: TabType) => {
-    setSelectedTab(type);
-  }, []);
+  const handleTabChange = useCallback(
+    (type: SettingsTab) => {
+      setTab(type);
+    },
+    [setTab]
+  );
 
   const handleDismiss = useCallback(() => {
     hide();
@@ -68,7 +72,7 @@ const SettingsModal = () => {
     shell.open("https://github.com/openmultiplayer/launcher/");
   }, []);
 
-  if (!visible) {
+  if (!mounted) {
     return null;
   }
 
@@ -103,14 +107,33 @@ const SettingsModal = () => {
 
   if (isLegacy)
     return (
-      <Dialog title={t("settings")} onClose={handleDismiss} wide>
-        <View style={legacySettings.tabs} accessibilityLabel={t("settings")}>
+      <Dialog
+        title={t("settings")}
+        onClose={handleDismiss}
+        wide
+        closing={closing}
+      >
+        <LegacyView
+          role="tablist"
+          style={legacySettings.tabs}
+          aria-label={t("settings")}
+          onKeyDown={(event) =>
+            handleTabListKeyDown(
+              event,
+              tabs.map(({ type }) => type),
+              selectedTab,
+              handleTabChange
+            )
+          }
+        >
           {tabs.map(({ type, label }) => {
             const selected = selectedTab === type;
             return (
               <LegacyButton
                 key={type}
-                aria-pressed={selected}
+                role="tab"
+                aria-selected={selected}
+                tabIndex={0}
                 data-legacy-selected={selected}
                 style={{
                   padding: "5px 8px",
@@ -119,13 +142,13 @@ const SettingsModal = () => {
                   color: selected ? "white" : color.text,
                 }}
                 hoverStyle={{}}
-                onClick={() => handleTabChange(type as TabType)}
+                onClick={() => handleTabChange(type)}
               >
                 {label}
               </LegacyButton>
             );
           })}
-        </View>
+        </LegacyView>
         <View style={legacySettings.content}>{tabComponents[selectedTab]}</View>
         {footer}
       </Dialog>
@@ -136,6 +159,7 @@ const SettingsModal = () => {
       onDismiss={handleDismiss}
       key={"settings-" + language}
       label={t("settings")}
+      closing={closing}
     >
       <View
         style={[
@@ -151,14 +175,14 @@ const SettingsModal = () => {
         </View>
         <TabBar
           list={tabs}
-          onChange={(type) => handleTabChange(type as TabType)}
+          onChange={(type) => handleTabChange(type as SettingsTab)}
           selected={selectedTab}
           style={[styles.tabBar, { borderBottomColor: ui.edge }]}
         />
         {tabComponents[selectedTab]}
         {footer}
-        <TouchableOpacity
-          accessibilityLabel={t("close")}
+        <HoverPressable
+          aria-label={t("close")}
           style={[
             defaultDialogStyles.close,
             { backgroundColor: ui.controlFill },
@@ -171,7 +195,7 @@ const SettingsModal = () => {
             size={16}
             color={theme.textPrimary}
           />
-        </TouchableOpacity>
+        </HoverPressable>
       </View>
     </StaticModal>
   );

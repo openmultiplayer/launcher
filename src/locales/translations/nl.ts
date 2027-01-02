@@ -127,6 +127,7 @@ export default {
   theme_color_mode: "Kleurmodus",
   theme_light: "Licht",
   theme_dark: "Donker",
+  theme_system: "Systeem",
   browser_select_server:
     "Selecteer een server om de spelers en regels te zien.",
   browser_no_player_list: "Spelerslijst niet beschikbaar",
@@ -188,4 +189,9 @@ export default {
     "Aangepast uitvoerbaar spelbestand niet gevonden",
   unable_to_find_custom_game_exe_description:
     "Het opgegeven uitvoerbare bestand is niet gevonden in de map van GTA: San Andreas. Controleer de naam via Instellingen → Geavanceerd.",
+  settings_reset_application_data_confirmation_title: "Applicatiegegevens resetten?",
+  settings_reset_application_data_confirmation_description: "Alle launcherinstellingen en serverlijsten worden gewist. Deze actie kan niet ongedaan worden gemaakt.",
+  reset: "Resetten",
+  show_password: "Wachtwoord tonen",
+  hide_password: "Wachtwoord verbergen",
 };

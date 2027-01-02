@@ -125,6 +125,7 @@ export default {
   theme_color_mode: "색상 모드",
   theme_light: "밝게",
   theme_dark: "어둡게",
+  theme_system: "시스템",
   browser_select_server: "서버를 선택하면 플레이어와 규칙을 볼 수 있습니다.",
   browser_no_player_list: "플레이어 목록을 사용할 수 없습니다",
   legacy_file: "파일",
@@ -177,4 +178,9 @@ export default {
   legacy_save: "저장",
   settings_model_cache_folder_label: "모델 캐시 폴더",
   settings_model_cache_folder_error: "모델 캐시 폴더를 업데이트할 수 없습니다",
+  settings_reset_application_data_confirmation_title: "애플리케이션 데이터를 초기화할까요?",
+  settings_reset_application_data_confirmation_description: "모든 런처 설정과 서버 목록이 지워집니다. 이 작업은 되돌릴 수 없습니다.",
+  reset: "초기화",
+  show_password: "비밀번호 표시",
+  hide_password: "비밀번호 숨기기",
 };

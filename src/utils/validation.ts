@@ -2,7 +2,8 @@
 
 const IPV4_REGEX =
   /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-const DOMAIN_REGEX = /^(?!-)[A-Za-z0-9-]+([-.]{1}[a-z0-9]+)*\.[A-Za-z]{2,6}$/;
+const DOMAIN_REGEX =
+  /^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 const WEB_URL_REGEX =
   /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_+.~#?&=/]*)$/;
 
@@ -58,4 +59,21 @@ export const validateServerEndpoint = (
   port: number | string
 ): boolean => {
   return validateServerAddressIPv4(ip) && validatePort(port);
+};
+
+export const parseServerAddress = (
+  address: string
+): { ip: string; port: number } | null => {
+  if (typeof address !== "string") return null;
+
+  const match = /^([^\s:]+)(?::([^\s:]+))?$/.exec(address.trim());
+  if (!match) return null;
+
+  const [, ip, portValue] = match;
+  if (!validateServerAddressIPv4(ip) && !isValidDomain(ip)) return null;
+  if (portValue === undefined) return { ip, port: 7777 };
+  if (!/^\d+$/.test(portValue)) return null;
+
+  const port = Number(portValue);
+  return validatePort(port) ? { ip, port } : null;
 };

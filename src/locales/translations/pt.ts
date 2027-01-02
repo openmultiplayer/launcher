@@ -136,6 +136,7 @@ export default {
   theme_color_mode: "Modo de cor",
   theme_light: "Claro",
   theme_dark: "Escuro",
+  theme_system: "Sistema",
   browser_select_server:
     "Selecione um servidor para ver seus jogadores e regras.",
   browser_no_player_list: "Lista de jogadores indisponível",
@@ -192,4 +193,9 @@ export default {
     "Não foi possível atualizar a pasta de cache de modelos",
   legacy_totals_many:
     "Servidores: {{servers}} · Jogadores: {{players}} · Vagas totais: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Redefinir dados do aplicativo?",
+  settings_reset_application_data_confirmation_description: "Todas as configurações do iniciador e as listas de servidores serão apagadas. Esta ação não pode ser desfeita.",
+  reset: "Redefinir",
+  show_password: "Mostrar senha",
+  hide_password: "Ocultar senha",
 };

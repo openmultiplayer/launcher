@@ -111,6 +111,7 @@ export default {
   theme_color_mode: "Chế độ màu",
   theme_light: "Sáng",
   theme_dark: "Tối",
+  theme_system: "Hệ thống",
   browser_select_server: "Chọn một máy chủ để xem người chơi và quy tắc.",
   browser_no_player_list: "Không có danh sách người chơi",
   legacy_file: "Tệp",
@@ -181,4 +182,9 @@ export default {
   unable_to_find_custom_game_exe_title: "Không tìm thấy tệp thực thi tùy chỉnh",
   unable_to_find_custom_game_exe_description:
     "Không tìm thấy tệp thực thi đã chỉ định trong thư mục GTA: San Andreas. Kiểm tra tên tệp trong Cài đặt → Nâng cao.",
+  settings_reset_application_data_confirmation_title: "Đặt lại dữ liệu ứng dụng?",
+  settings_reset_application_data_confirmation_description: "Tất cả cài đặt của trình khởi chạy và danh sách máy chủ sẽ bị xóa. Hành động này không thể hoàn tác.",
+  reset: "Đặt lại",
+  show_password: "Hiện mật khẩu",
+  hide_password: "Ẩn mật khẩu",
 };

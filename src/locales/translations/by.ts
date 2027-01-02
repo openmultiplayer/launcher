@@ -100,6 +100,7 @@ export default {
   theme_color_mode: "Каляровы рэжым",
   theme_light: "Светлы",
   theme_dark: "Цёмны",
+  theme_system: "Сістэмны",
   browser_select_server: "Выберыце сервер, каб убачыць яго гульцоў і правілы.",
   browser_no_player_list: "Спіс гульцоў недаступны",
   legacy_file: "Файл",
@@ -182,4 +183,9 @@ export default {
     "Серверы: {{servers}} · Гульцы: {{players}} · Усяго месцаў: {{slots}}",
   legacy_totals_many:
     "Серверы: {{servers}} · Гульцы: {{players}} · Усяго месцаў: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Скінуць даныя прыкладання?",
+  settings_reset_application_data_confirmation_description: "Усе налады лаўнчара і спісы сервераў будуць ачышчаны. Гэта дзеянне нельга скасаваць.",
+  reset: "Скінуць",
+  show_password: "Паказаць пароль",
+  hide_password: "Схаваць пароль",
 };

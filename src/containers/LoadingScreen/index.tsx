@@ -2,6 +2,7 @@ import { fs, invoke, path } from "@tauri-apps/api";
 import { FileEntry } from "@tauri-apps/api/fs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { webStyle } from "../Legacy/styles";
 import { download } from "tauri-plugin-upload-api";
 import { getUpdateInfo } from "../../api/apis";
 import Icon from "../../components/Icon";
@@ -630,13 +631,7 @@ const styles = StyleSheet.create({
     height: "100%",
     width: "100%",
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.6,
-    shadowRadius: 4.65,
+    ...webStyle({ boxShadow: "0 0 4.65px #0009" }),
     borderRadius: sc(10),
     paddingTop: sc(40),
     paddingBottom: sc(30),
@@ -664,19 +659,13 @@ const styles = StyleSheet.create({
     fontSize: sc(15),
     marginBottom: sc(2),
   },
-  progressBarContainer: {
+  progressBarContainer: webStyle({
     width: "100%",
     height: sc(20),
     borderRadius: 100,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.85,
-    shadowRadius: 1.84,
-  },
+    boxShadow: "0 0 1.84px #000000d9",
+  }),
   progressBarFill: {
     height: "100%",
   },

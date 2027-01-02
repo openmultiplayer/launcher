@@ -118,7 +118,7 @@ const launchGame = async (
           title: t("open_settings"),
           onPress: () => {
             showPrompt(false);
-            showSettings();
+            showSettings("general");
             hideMessageBox();
           },
         },
@@ -299,7 +299,7 @@ export const checkDirectoryValidity = async (
           title: t("open_settings"),
           onPress: () => {
             showPrompt(false);
-            showSettings();
+            showSettings("general");
             hideMessageBox();
           },
         },
@@ -403,8 +403,8 @@ export const importFavoriteListFile = async () => {
           hostname: srv.name || `${srv.ip}:${srv.port}`,
           playerCount: 0,
           maxPlayers: 0,
-          gameMode: "-",
-          language: "-",
+          gameMode: "",
+          language: "",
           hasPassword: !!srv.password,
           version: "-",
           usingOmp: false,

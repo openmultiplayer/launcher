@@ -13,6 +13,7 @@ type WebViewEvents = Pick<
   | "onBlur"
   | "onClick"
   | "onContextMenu"
+  | "onFocus"
   | "onKeyDown"
   | "onKeyDownCapture"
   | "onMouseEnter"
@@ -41,6 +42,7 @@ const colors = {
   caption: ["#e9edf3", "#303843"],
   tab: ["#d7dbe0", "#333c48"],
   focus: ["#397bd0", "#87b9fc"],
+  warning: ["#b42318", "#ff99a4"],
 };
 
 export const legacyColor = Object.fromEntries(
@@ -54,18 +56,22 @@ export const legacyText = {
   color: legacyColor.text,
 };
 
+export function legacyThemeVariables(dark: boolean) {
+  return Object.fromEntries(
+    Object.entries(colors).map(([name, shades]) => [
+      `--legacy-${name}`,
+      shades[dark ? 1 : 0],
+    ])
+  ) as Record<`--legacy-${string}`, string>;
+}
+
 export function legacyThemeStyle(dark: boolean) {
   return webStyle({
     ...legacyText,
     colorScheme: dark ? "dark" : "light",
     cursor: "default",
     userSelect: "none",
-    ...Object.fromEntries(
-      Object.entries(colors).map(([name, shades]) => [
-        `--legacy-${name}`,
-        shades[dark ? 1 : 0],
-      ])
-    ),
+    ...legacyThemeVariables(dark),
   });
 }
 

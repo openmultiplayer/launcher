@@ -109,6 +109,7 @@ export default {
   theme_color_mode: "Renk modu",
   theme_light: "Açık",
   theme_dark: "Koyu",
+  theme_system: "Sistem",
   browser_select_server:
     "Oyuncuları ve kuralları görmek için bir sunucu seçin.",
   browser_no_player_list: "Oyuncu listesi mevcut değil",
@@ -183,4 +184,9 @@ export default {
     "Özel oyun çalıştırılabilir dosyası bulunamadı",
   unable_to_find_custom_game_exe_description:
     "Belirtilen çalıştırılabilir dosya GTA: San Andreas klasöründe bulunamadı. Ayarlar → Gelişmiş bölümünden dosya adını kontrol edin.",
+  settings_reset_application_data_confirmation_title: "Uygulama verileri sıfırlansın mı?",
+  settings_reset_application_data_confirmation_description: "Tüm başlatıcı ayarları ve sunucu listeleri silinecek. Bu işlem geri alınamaz.",
+  reset: "Sıfırla",
+  show_password: "Parolayı göster",
+  hide_password: "Parolayı gizle",
 };

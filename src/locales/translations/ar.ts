@@ -104,6 +104,7 @@ export default {
   theme_color_mode: "وضع الألوان",
   theme_light: "فاتح",
   theme_dark: "داكن",
+  theme_system: "النظام",
   browser_select_server: "اختر خادمًا لعرض لاعبيه وقواعده.",
   browser_no_player_list: "قائمة اللاعبين غير متاحة",
   legacy_file: "ملف",
@@ -185,4 +186,9 @@ export default {
     "الخوادم: {{servers}} · اللاعبون: {{players}} · إجمالي الأماكن: {{slots}}",
   legacy_totals_zero:
     "الخوادم: {{servers}} · اللاعبون: {{players}} · إجمالي الأماكن: {{slots}}",
+  settings_reset_application_data_confirmation_title: "إعادة ضبط بيانات التطبيق؟",
+  settings_reset_application_data_confirmation_description: "سيتم مسح جميع إعدادات التطبيق وقوائم الخوادم. لا يمكن التراجع عن هذا الإجراء.",
+  reset: "إعادة ضبط",
+  show_password: "إظهار كلمة المرور",
+  hide_password: "إخفاء كلمة المرور",
 };

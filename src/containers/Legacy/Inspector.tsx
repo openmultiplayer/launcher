@@ -1,7 +1,6 @@
 import { shell } from "@tauri-apps/api";
 import { useState } from "react";
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,12 +10,23 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useGenericTempState } from "../../states/genericStates";
+import {
+  SideListPane,
+  useServerInfoSelection,
+} from "../../states/serverInfoSelection";
 import { useTheme } from "../../states/theme";
+import RemoteImage from "../../components/RemoteImage";
 import { checkLanguage, languageFilters } from "../../utils/helpers";
-import { PING_TIMEOUT_VALUE } from "../../utils/query";
 import { copyServerAddress } from "../../utils/serverInfo";
+import {
+  MISSING_SERVER_VALUE,
+  formatServerPing,
+  formatServerValue,
+  getServerBannerUrls,
+} from "../../utils/serverDisplay";
 import { getServerEndpoint, Server } from "../../utils/types";
 import { validateWebUrl } from "../../utils/validation";
+import WebPressable from "../../components/WebPressable";
 import PingChart from "../PingChart";
 import {
   LegacyCheck,
@@ -26,7 +36,12 @@ import {
   legacyInput,
 } from "./Controls";
 import Splitter from "./Splitter";
-import { legacyColor as color, legacyInputStyle, webStyle } from "./styles";
+import {
+  LegacyView,
+  legacyColor as color,
+  legacyInputStyle,
+  webStyle,
+} from "./styles";
 
 function serverWebsite(server?: Server) {
   const url = server?.rules?.weburl;
@@ -45,6 +60,8 @@ export function Details({
   const address = server && getServerEndpoint(server);
   const discord = server?.omp?.discordInvite;
   const website = showWebsite ? serverWebsite(server) : undefined;
+  const mode = formatServerValue(server?.gameMode);
+  const language = formatServerValue(server?.language);
   const label = (text: string) => (
     <LegacyText style={styles.detailLabel}>{text}</LegacyText>
   );
@@ -52,31 +69,31 @@ export function Details({
     <View style={styles.details}>
       {label(t("address"))}
       <View>
-        {address && (
+        {address ? (
           <LegacyLink
             title={t("copy")}
             onPress={() => copyServerAddress(server)}
           >
             {address} {"  "}⧉
           </LegacyLink>
+        ) : (
+          <LegacyText>{MISSING_SERVER_VALUE}</LegacyText>
         )}
       </View>
       {label(t("players"))}
       <LegacyText>
-        {server ? `${server.playerCount} / ${server.maxPlayers}` : ""}
+        {server
+          ? `${server.playerCount} / ${server.maxPlayers}`
+          : MISSING_SERVER_VALUE}
       </LegacyText>
       {label(t("ping"))}
-      <LegacyText>
-        {server && server.ping > 0 && server.ping < PING_TIMEOUT_VALUE
-          ? `${server.ping} ms`
-          : ""}
-      </LegacyText>
+      <LegacyText>{formatServerPing(server?.ping, true)}</LegacyText>
       {label(t("mode"))}
-      <LegacyTooltip title={server?.gameMode}>
-        <LegacyText numberOfLines={1}>{server?.gameMode}</LegacyText>
+      <LegacyTooltip title={mode === MISSING_SERVER_VALUE ? undefined : mode}>
+        <LegacyText numberOfLines={1}>{mode}</LegacyText>
       </LegacyTooltip>
       {label(t("legacy_language"))}
-      <LegacyText numberOfLines={1}>{server?.language}</LegacyText>
+      <LegacyText numberOfLines={1}>{language}</LegacyText>
       {website && (
         <>
           {label(t("legacy_website"))}
@@ -133,16 +150,16 @@ export function Inspector({ server }: { server?: Server }) {
       <View
         style={styles.fieldset}
         role="group"
-        accessibilityLabel={t("legacy_filter")}
+        aria-label={t("legacy_filter")}
       >
         <LegacyText style={styles.legend}>{t("legacy_filter")}</LegacyText>
         <View style={styles.filters}>
-          <View nativeID="legacy-filter-edits" style={styles.filterEdits}>
+          <View id="legacy-filter-edits" style={styles.filterEdits}>
             <View style={styles.filterEdit}>
               <LegacyText>{t("mode")}</LegacyText>
               <LegacyTooltip title={t("search_for_server_hostname_mode")}>
                 <TextInput
-                  accessibilityLabel={t("mode")}
+                  aria-label={t("mode")}
                   style={[legacyInput, styles.filterInput]}
                   value={searchData.query}
                   onChangeText={(text) => setSearchData("query", text)}
@@ -235,52 +252,99 @@ function SideTable({
   rules?: boolean;
 }) {
   const columns = rules ? styles.ruleColumns : styles.playerColumns;
+  const pane: SideListPane = rules ? "rules" : "players";
+  const sideSelection = useServerInfoSelection((state) => state.sideSelection);
+  const selectSideItem = useServerInfoSelection(
+    (state) => state.selectSideItem
+  );
+  const setActivePane = useServerInfoSelection((state) => state.setActivePane);
+  const selectedIndex = sideSelection?.pane === pane ? sideSelection.index : -1;
+
   return (
-    <ScrollView
-      nativeID={rules ? "legacy-rules-list" : undefined}
-      style={styles.sideScroll}
-      stickyHeaderIndices={[0]}
-      role="table"
+    <LegacyView
+      id={`legacy-${pane}-section`}
+      style={styles.side}
+      onClick={(event) => {
+        const target = event.target as Element;
+        if (
+          target instanceof Element &&
+          target.closest(`[id^="legacy-${pane}-row-"]`)
+        )
+          return;
+        setActivePane(pane);
+        useServerInfoSelection.getState().clearSideSelection();
+      }}
     >
-      <View style={[columns, styles.sideHeading]} role="row">
-        <LegacyText
-          role="columnheader"
-          style={styles.sideCell}
-          numberOfLines={1}
-        >
-          {heading[0]}
-        </LegacyText>
-        <LegacyText
-          role="columnheader"
-          style={[styles.sideCell, styles.secondCell]}
-          numberOfLines={1}
-        >
-          {heading[1]}
-        </LegacyText>
-      </View>
-      {rows.map(([key, value], index) => (
-        <View
-          key={index}
-          style={[columns, index % 2 === 1 && styles.sideStripe]}
-          role="row"
-        >
-          <LegacyTooltip title={key}>
-            <LegacyText role="cell" style={styles.sideCell} numberOfLines={1}>
-              {key}
-            </LegacyText>
-          </LegacyTooltip>
-          <LegacyTooltip title={rules ? String(value) : undefined}>
-            <LegacyText
-              role="cell"
-              style={[styles.sideCell, styles.secondCell]}
-              numberOfLines={1}
-            >
-              {value}
-            </LegacyText>
-          </LegacyTooltip>
+      <ScrollView
+        id={rules ? "legacy-rules-list" : undefined}
+        style={styles.sideScroll}
+        stickyHeaderIndices={[0]}
+        role="table"
+      >
+        <View style={[columns, styles.sideHeading]} role="row">
+          <LegacyText
+            role="columnheader"
+            style={styles.sideCell}
+            numberOfLines={1}
+          >
+            {heading[0]}
+          </LegacyText>
+          <LegacyText
+            role="columnheader"
+            style={[styles.sideCell, styles.secondCell]}
+            numberOfLines={1}
+          >
+            {heading[1]}
+          </LegacyText>
         </View>
-      ))}
-    </ScrollView>
+        {rows.map(([key, value], index) => {
+          const selected = index === selectedIndex;
+          return (
+            <WebPressable
+              key={index}
+              id={`legacy-${pane}-row-${index}`}
+              role="row"
+              tabIndex={selected || (selectedIndex < 0 && index === 0) ? 0 : -1}
+              style={({ hovered }: { hovered?: boolean; pressed: boolean }) => [
+                columns,
+                index % 2 === 1 && styles.sideStripe,
+                hovered && !selected && { backgroundColor: color.hover },
+                selected && { backgroundColor: color.selection },
+                webStyle({ cursor: "default", outlineStyle: "none" }),
+              ]}
+              onPress={() => selectSideItem(pane, index)}
+              onFocus={() => {
+                setActivePane(pane);
+                if (!selected) selectSideItem(pane, index);
+              }}
+            >
+              <LegacyTooltip title={key}>
+                <LegacyText
+                  role="cell"
+                  style={[styles.sideCell, selected && styles.sideSelectedText]}
+                  numberOfLines={1}
+                >
+                  {key}
+                </LegacyText>
+              </LegacyTooltip>
+              <LegacyTooltip title={rules ? String(value) : undefined}>
+                <LegacyText
+                  role="cell"
+                  style={[
+                    styles.sideCell,
+                    styles.secondCell,
+                    selected && styles.sideSelectedText,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {value}
+                </LegacyText>
+              </LegacyTooltip>
+            </WebPressable>
+          );
+        })}
+      </ScrollView>
+    </LegacyView>
   );
 }
 
@@ -296,12 +360,13 @@ export function SideLists({
   const { t } = useTranslation();
   const webUrl = serverWebsite(server);
   const themeType = useTheme((state) => state.themeType);
-  const banner =
-    themeType === "dark"
-      ? server?.omp?.bannerDark || server?.omp?.bannerLight
-      : server?.omp?.bannerLight || server?.omp?.bannerDark;
-  const bannerImage = banner && (
-    <Image source={{ uri: banner }} resizeMode="cover" style={styles.banner} />
+  const bannerUrls = getServerBannerUrls(server, themeType === "dark");
+  const bannerImage = bannerUrls.length > 0 && (
+    <RemoteImage
+      src={bannerUrls[0]}
+      fallbackSrc={bannerUrls[1]}
+      style={styles.banner}
+    />
   );
 
   return (
@@ -327,13 +392,13 @@ export function SideLists({
           heading={[t("rule"), t("value")]}
           rows={Object.entries(server?.rules ?? {})}
         />
-        {(banner || webUrl) && (
-          <View nativeID="legacy-rules-footer" style={styles.rulesFooter}>
+        {(bannerUrls.length > 0 || webUrl) && (
+          <View id="legacy-rules-footer" style={styles.rulesFooter}>
             {bannerImage &&
               (webUrl ? (
                 <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("legacy_website")}
+                  role="button"
+                  aria-label={t("legacy_website")}
                   onPress={() => shell.open(webUrl)}
                   style={webStyle({ cursor: "pointer" })}
                 >
@@ -361,8 +426,12 @@ const styles = StyleSheet.create({
     display: "grid",
     gridTemplateColumns: "238px minmax(165px, 1fr) minmax(165px, 36%)",
     gap: 6,
-    padding: "6px 5px 3px 2px",
-    borderTop: `1px solid ${color.edge}`,
+    paddingTop: 6,
+    paddingRight: 5,
+    paddingBottom: 3,
+    paddingLeft: 2,
+    borderTopWidth: 1,
+    borderTopColor: color.edge,
     backgroundColor: color.surface,
   }),
   narrow: { gap: 4, paddingHorizontal: 4 },
@@ -402,6 +471,7 @@ const styles = StyleSheet.create({
   details: webStyle({
     display: "grid",
     gridTemplateColumns: "max-content minmax(0, 1fr)",
+    alignItems: "center",
     gap: "2px 7px",
   }),
   detailLabel: { fontWeight: "600", color: color.quiet },
@@ -432,6 +502,7 @@ const styles = StyleSheet.create({
   },
   secondCell: { borderStartWidth: 1, borderStartColor: color.softEdge },
   sideStripe: { backgroundColor: color.stripe },
+  sideSelectedText: { color: "white" },
   rules: { flex: 1 },
   rulesFooter: { flexShrink: 0 },
   banner: { width: "100%", height: 48 },

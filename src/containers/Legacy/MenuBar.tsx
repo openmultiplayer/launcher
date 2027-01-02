@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { LegacyButton, LegacyIcon, LegacyText } from "./Controls";
 import { LegacyView, legacyColor as color, webStyle } from "./styles";
@@ -53,6 +53,7 @@ export const LegacyMenuItem = forwardRef<
     <LegacyButton
       ref={ref}
       disabled={command.disabled}
+      tabIndex={-1}
       role={command.checked === undefined ? "menuitem" : "menuitemcheckbox"}
       aria-checked={command.checked}
       style={{
@@ -64,10 +65,6 @@ export const LegacyMenuItem = forwardRef<
         width: "100%",
         textAlign: "start",
         gap: 4,
-        ...(command.separator && {
-          borderTopColor: color.softEdge,
-          marginTop: 3,
-        }),
       }}
       hoverStyle={menuHover}
       onClick={onClick ?? command.run}
@@ -90,6 +87,7 @@ export default function MenuBar({
   menus: { label: string; commands: Command[] }[];
 }) {
   const [active, setActive] = useState(-1);
+  const [tabStop, setTabStop] = useState(0);
   const bar = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const roots = useRef<(HTMLButtonElement | null)[]>([]);
@@ -168,7 +166,10 @@ export default function MenuBar({
           (event.key === "ArrowRight" ? 1 : -1)) %
         menus.length;
       if (active < 0) roots.current[next]?.focus();
-      else setActive(next);
+      else {
+        setTabStop(next);
+        setActive(next);
+      }
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (active < 0) setActive(current);
       else {
@@ -190,6 +191,7 @@ export default function MenuBar({
 
   return (
     <LegacyView
+      role="menubar"
       style={styles.bar}
       ref={bar}
       onKeyDown={handleKey}
@@ -200,8 +202,11 @@ export default function MenuBar({
       {menus.map(({ label, commands }, index) => (
         <View key={label}>
           <LegacyButton
+            role="menuitem"
             aria-haspopup="menu"
             aria-expanded={index === active}
+            tabIndex={active < 0 && index === tabStop ? 0 : -1}
+            onFocus={() => setTabStop(index)}
             style={{ ...menuButton, ...(index === active && menuHover) }}
             hoverStyle={menuHover}
             ref={(node) => {
@@ -216,16 +221,20 @@ export default function MenuBar({
           </LegacyButton>
           {index === active && (
             <LegacyMenuPopup label={label} style={styles.dropDown}>
-              {commands.map((command) => (
-                <LegacyMenuItem
-                  key={command.label}
-                  command={command}
-                  onClick={() => {
-                    roots.current[index]?.focus();
-                    setActive(-1);
-                    command.run();
-                  }}
-                />
+              {commands.map((command, commandIndex) => (
+                <Fragment key={command.label}>
+                  {commandIndex > 0 && command.separator && (
+                    <LegacyView role="separator" style={styles.menuSeparator} />
+                  )}
+                  <LegacyMenuItem
+                    command={command}
+                    onClick={() => {
+                      roots.current[index]?.focus();
+                      setActive(-1);
+                      command.run();
+                    }}
+                  />
+                </Fragment>
               ))}
             </LegacyMenuPopup>
           )}
@@ -253,11 +262,18 @@ const styles = StyleSheet.create({
     maxWidth: "min(250px, 85vw)",
     backgroundColor: color.panel,
     border: `1px solid ${color.edge}`,
-    borderTop: `2px solid ${color.accent}`,
+    borderTopWidth: 2,
+    borderTopColor: color.accent,
     padding: 3,
     borderRadius: 3,
     boxShadow: "0 6px 16px #211a3260",
     zIndex: 10,
   }),
+  menuSeparator: {
+    height: 1,
+    marginVertical: 3,
+    marginHorizontal: 4,
+    backgroundColor: color.softEdge,
+  },
   dropDown: { top: "100%", marginTop: 2, start: 0 },
 });

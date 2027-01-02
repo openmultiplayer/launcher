@@ -1,6 +1,7 @@
 import { t } from "i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Icon from "../../../components/Icon";
+import HoverPressable from "../../../components/HoverPressable";
 import Text from "../../../components/Text";
 import { images } from "../../../constants/images";
 import { useGenericTempState } from "../../../states/genericStates";
@@ -32,8 +33,9 @@ const ListHeader = ({ scrollbarWidth }: { scrollbarWidth: number }) => {
         />
       </View>
       <View style={tableStyles.name}>
-        <Pressable
+        <HoverPressable
           style={[styles.sort, styles.nameSort]}
+          hoverStyle={{}}
           onPress={() => {
             setSearchData("sortPlayer", "none");
             setSearchData("sortPing", "none");
@@ -60,10 +62,11 @@ const ListHeader = ({ scrollbarWidth }: { scrollbarWidth: number }) => {
           <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
             {t("name")}
           </Text>
-        </Pressable>
+        </HoverPressable>
       </View>
-      <Pressable
+      <HoverPressable
         style={[styles.sort, tableStyles.ping]}
+        hoverStyle={{}}
         onPress={() => {
           setSearchData("sortPlayer", "none");
           setSearchData("sortName", "none");
@@ -90,10 +93,11 @@ const ListHeader = ({ scrollbarWidth }: { scrollbarWidth: number }) => {
         <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
           {t("ping")}
         </Text>
-      </Pressable>
+      </HoverPressable>
 
-      <Pressable
+      <HoverPressable
         style={[styles.sort, tableStyles.mode]}
+        hoverStyle={{}}
         onPress={() => {
           setSearchData("sortPlayer", "none");
           setSearchData("sortPing", "none");
@@ -120,9 +124,10 @@ const ListHeader = ({ scrollbarWidth }: { scrollbarWidth: number }) => {
         <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
           {t("mode")}
         </Text>
-      </Pressable>
-      <Pressable
+      </HoverPressable>
+      <HoverPressable
         style={[styles.sort, tableStyles.players]}
+        hoverStyle={{}}
         onPress={() => {
           setSearchData("sortPing", "none");
           setSearchData("sortName", "none");
@@ -149,7 +154,7 @@ const ListHeader = ({ scrollbarWidth }: { scrollbarWidth: number }) => {
         <Text semibold style={{ fontSize: 13 }} color={theme.textSecondary}>
           {t("players")}
         </Text>
-      </Pressable>
+      </HoverPressable>
     </View>
   );
 };
@@ -162,7 +167,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     borderBottomWidth: 1,
   },
-  sort: { height: "100%", flexDirection: "row", alignItems: "center" },
+  sort: {
+    height: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+  },
   nameSort: { flex: 1 },
 });
 

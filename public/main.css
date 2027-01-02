@@ -246,3 +246,7 @@
   :is(#default-search-field, #default-nickname-field) input:focus-visible {
   outline: none;
 }
+
+input[type="password"]::-ms-reveal {
+  display: none;
+}

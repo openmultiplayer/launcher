@@ -1,9 +1,11 @@
 import { invoke } from "@tauri-apps/api";
+import { PING_TIMEOUT_VALUE } from "../constants/server";
+import { useJoinServerPrompt } from "../states/joinServerPrompt";
 import { usePersistentServers, useServers } from "../states/servers";
 import { Log } from "./logger";
 import { ListType, Server } from "./types";
 
-export const PING_TIMEOUT_VALUE = 9999;
+export { PING_TIMEOUT_VALUE };
 const DEFAULT_PING_VALUE = 0;
 
 interface QueryResult {
@@ -147,8 +149,11 @@ const processQueryResult = async (
   }
 
   if (result.rules) {
-    const parsedRules = parseJsonResponse<any[]>(result.rules);
-    if (parsedRules && !parsedRules.some?.((r: any) => r.error)) {
+    const parsedRules = parseJsonResponse<[string, string][]>(result.rules);
+    if (
+      Array.isArray(parsedRules) &&
+      !parsedRules.some((rule: any) => rule?.error)
+    ) {
       await setServerRules(ip, port, parsedRules, listType);
     }
   }
@@ -223,7 +228,7 @@ const setServerRules = async (
 ): Promise<void> => {
   try {
     const server = getServerFromList(ip, port, listType);
-    if (server) {
+    if (server && Array.isArray(res)) {
       const rules: Server["rules"] = {} as Server["rules"];
 
       res.forEach(([key, value]) => {
@@ -334,4 +339,5 @@ const updateServerEveryWhere = (server: Server): void => {
   if (selected?.ip === server.ip && selected?.port === server.port) {
     setSelected(server);
   }
+  useJoinServerPrompt.getState().updateServer(server);
 };

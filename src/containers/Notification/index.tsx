@@ -2,7 +2,9 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import * as Animatable from "react-native-animatable";
 import { defaultDialogStyles } from "../../components/defaultDialogStyles";
+import { webStyle } from "../Legacy/styles";
 import Text from "../../components/Text";
+import HoverPressable from "../../components/HoverPressable";
 import { defaultAppearance } from "../../constants/defaultAppearance";
 import { useNotification } from "../../states/notification";
 import { useTheme } from "../../states/theme";
@@ -20,6 +22,7 @@ const Notification = memo(() => {
   const { theme, themeType, isLegacy } = useTheme();
   const ui = defaultAppearance[themeType];
   const surface = isLegacy ? theme.primary : ui.dialogSurface;
+  const legacyLight = isLegacy && themeType === "light";
   const {
     visible,
     title,
@@ -50,19 +53,27 @@ const Notification = memo(() => {
 
   // Handle notification auto-hide
   useEffect(() => {
-    if (visible && title.length > 0) {
-      clearTimers();
+    if (!visible || !title.length) return;
 
-      timers.current.autoHide = setTimeout(() => {
-        slideDown();
-        timers.current.slideDown = setTimeout(() => {
-          deleteNotification();
-        }, SLIDE_DOWN_DELAY);
-      }, NOTIFICATION_DISPLAY_TIME);
-    }
+    clearTimers();
+    timers.current.autoHide = setTimeout(() => {
+      timers.current.autoHide = null;
+      slideDown();
+      timers.current.slideDown = setTimeout(() => {
+        timers.current.slideDown = null;
+        deleteNotification();
+      }, SLIDE_DOWN_DELAY);
+    }, NOTIFICATION_DISPLAY_TIME);
 
-    return clearTimers;
-  }, [visible, title.length, slideDown, deleteNotification, clearTimers]);
+    return () => {
+      if (timers.current.autoHide) {
+        clearTimeout(timers.current.autoHide);
+        timers.current.autoHide = null;
+      }
+    };
+  }, [visible, title, slideDown, deleteNotification, clearTimers]);
+
+  useEffect(() => clearTimers, [clearTimers]);
 
   // Handle manual close
   const handleClose = useCallback(() => {
@@ -108,8 +119,8 @@ const Notification = memo(() => {
     ? {
         onPress: handlePress,
         accessible: true,
-        accessibilityRole: "button" as const,
-        accessibilityLabel: `Notification: ${title}`,
+        role: "button" as const,
+        "aria-label": `Notification: ${title}`,
       }
     : {};
 
@@ -129,31 +140,40 @@ const Notification = memo(() => {
           <Text
             semibold
             size={2}
-            color={isLegacy ? theme.textPrimary : ui.accent}
+            color={
+              isLegacy
+                ? legacyLight
+                  ? theme.secondary
+                  : theme.textPrimary
+                : ui.accent
+            }
             numberOfLines={2}
             style={styles.titleText}
           >
             {title}
           </Text>
           {!onPress && (
-            <Pressable
+            <HoverPressable
               onPress={handleClose}
               style={styles.closeButton}
               accessible
-              accessibilityRole="button"
-              accessibilityLabel="Close notification"
+              role="button"
+              aria-label="Close notification"
             >
-              <Text size={1} color={theme.textSecondary}>
+              <Text
+                size={1}
+                color={legacyLight ? theme.secondary : theme.textSecondary}
+              >
                 ✕
               </Text>
-            </Pressable>
+            </HoverPressable>
           )}
         </View>
         {description && (
           <Text
             semibold
             numberOfLines={3}
-            color={theme.textSecondary}
+            color={legacyLight ? theme.secondary : theme.textSecondary}
             style={styles.description}
           >
             {description}
@@ -167,21 +187,15 @@ const Notification = memo(() => {
 Notification.displayName = "Notification";
 
 const styles = StyleSheet.create({
-  container: {
+  container: webStyle({
     position: "absolute",
     bottom: 10,
     right: 6,
     width: 300,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.89,
-    shadowRadius: 6.65,
+    boxShadow: "0 0 6.65px #000000e3",
     borderRadius: 5,
-    zIndex: 60,
-  },
+    zIndex: 2000,
+  }),
   content: {
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -199,6 +213,7 @@ const styles = StyleSheet.create({
     padding: 2,
     minWidth: 16,
     alignItems: "center",
+    borderRadius: 4,
   },
   description: {
     marginTop: 4,

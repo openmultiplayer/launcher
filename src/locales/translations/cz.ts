@@ -98,6 +98,7 @@ export default {
   theme_color_mode: "Barevný režim",
   theme_light: "Světlý",
   theme_dark: "Tmavý",
+  theme_system: "Systém",
   browser_select_server: "Vyberte server a zobrazte jeho hráče a pravidla.",
   browser_no_player_list: "Seznam hráčů není dostupný",
   legacy_file: "Soubor",
@@ -183,4 +184,9 @@ export default {
     "Servery: {{servers}} · Hráči: {{players}} · Míst celkem: {{slots}}",
   legacy_totals_many:
     "Servery: {{servers}} · Hráči: {{players}} · Míst celkem: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Resetovat data aplikace?",
+  settings_reset_application_data_confirmation_description: "Všechna nastavení spouštěče a seznamy serverů budou vymazány. Tuto akci nelze vrátit zpět.",
+  reset: "Resetovat",
+  show_password: "Zobrazit heslo",
+  hide_password: "Skrýt heslo",
 };

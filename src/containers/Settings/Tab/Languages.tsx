@@ -1,4 +1,6 @@
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useLayoutEffect } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import HoverPressable from "../../../components/HoverPressable";
 import RadioButton from "../../../components/RadioButton";
 import Text from "../../../components/Text";
 import { getLanguages } from "../../../locales";
@@ -18,6 +20,12 @@ const Appearance = () => {
   const languages = Object.entries(getLanguages());
   const ui = defaultAppearance[themeType];
 
+  useLayoutEffect(() => {
+    document
+      .getElementById(`settings-language-${language}`)
+      ?.scrollIntoView({ block: "center" });
+  }, [language]);
+
   return (
     <View style={isLegacy ? styles.legacyContent : styles.content}>
       <View
@@ -35,8 +43,9 @@ const Appearance = () => {
           {languages.map(([_, lang], index) => {
             const selected = language === lang.type;
             return (
-              <Pressable
+              <HoverPressable
                 key={"language-selector-" + lang.type}
+                id={`settings-language-${lang.type}`}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
@@ -52,6 +61,7 @@ const Appearance = () => {
                         backgroundColor: selected ? ui.selected : undefined,
                       }),
                 }}
+                hoverStyle={selected && !isLegacy ? {} : undefined}
                 onPress={() => {
                   setLanguage(lang.type);
                   hideSettings();
@@ -75,7 +85,7 @@ const Appearance = () => {
                 >
                   {lang.label}
                 </Text>
-              </Pressable>
+              </HoverPressable>
             );
           })}
         </ScrollView>

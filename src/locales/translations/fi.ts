@@ -131,6 +131,7 @@ export default {
   theme_color_mode: "Väritila",
   theme_light: "Vaalea",
   theme_dark: "Tumma",
+  theme_system: "Järjestelmä",
   browser_select_server: "Valitse palvelin, niin näet sen pelaajat ja säännöt.",
   browser_no_player_list: "Pelaajaluettelo ei ole saatavilla",
   legacy_file: "Tiedosto",
@@ -295,4 +296,9 @@ export default {
     "Pelin mukautettua suoritustiedostoa ei löydy!",
   unable_to_find_custom_game_exe_description:
     "Määritettyä suoritustiedostoa ei löydy GTA: San Andreasin kansiosta. Tarkista tiedoston nimi kohdasta Asetukset → Lisäasetukset.",
+  settings_reset_application_data_confirmation_title: "Nollataanko sovellustiedot?",
+  settings_reset_application_data_confirmation_description: "Kaikki käynnistimen asetukset ja palvelinluettelot poistetaan. Tätä toimintoa ei voi peruuttaa.",
+  reset: "Nollaa",
+  show_password: "Näytä salasana",
+  hide_password: "Piilota salasana",
 };

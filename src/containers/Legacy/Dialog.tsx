@@ -6,7 +6,9 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import { modalBackdropColor } from "../../components/ModalBackdrop";
+import ModalBackdrop, {
+  modalBackdropColor,
+} from "../../components/ModalBackdrop";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { LegacyButton, LegacyText } from "./Controls";
 import { LegacyView, legacyColor as color, webStyle } from "./styles";
@@ -17,12 +19,14 @@ export default function Dialog({
   onClose,
   wide,
   priority,
+  closing,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
   priority?: boolean;
+  closing?: boolean;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -31,13 +35,16 @@ export default function Dialog({
 
   return (
     <LegacyView
+      dataSet={{ modalState: closing ? "closed" : "open" }}
       style={[styles.shade, priority && styles.priority]}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
+      <ModalBackdrop color={modalBackdropColor} />
       <LegacyView
         {...dialogFocus}
+        dataSet={{ modalPanel: "dialog" }}
         role="dialog"
         aria-modal={true}
         aria-labelledby={id}
@@ -51,7 +58,7 @@ export default function Dialog({
         ]}
       >
         <View style={styles.title}>
-          <LegacyText nativeID={id} style={styles.titleText}>
+          <LegacyText id={id} style={styles.titleText}>
             {title}
           </LegacyText>
           <LegacyButton
@@ -85,7 +92,6 @@ const styles = StyleSheet.create({
     inset: 0,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: modalBackdropColor,
     zIndex: 62,
   }),
   priority: { zIndex: 70 },
@@ -95,6 +101,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: color.surface,
     boxShadow: "0 10px 32px #170e3060",
+    outlineStyle: "none",
   }),
   title: {
     flexDirection: "row",

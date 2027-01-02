@@ -110,6 +110,7 @@ export default {
   theme_color_mode: "Mode warna",
   theme_light: "Terang",
   theme_dark: "Gelap",
+  theme_system: "Sistem",
   browser_select_server: "Pilih server untuk melihat pemain dan aturannya.",
   browser_no_player_list: "Daftar pemain tidak tersedia",
   legacy_file: "Berkas",
@@ -183,4 +184,9 @@ export default {
     "Berkas eksekusi gim khusus tidak ditemukan",
   unable_to_find_custom_game_exe_description:
     "Berkas eksekusi yang ditentukan tidak ditemukan di folder GTA: San Andreas. Periksa namanya di Pengaturan → Lanjutan.",
+  settings_reset_application_data_confirmation_title: "Reset data aplikasi?",
+  settings_reset_application_data_confirmation_description: "Semua pengaturan peluncur dan daftar server akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+  reset: "Reset",
+  show_password: "Tampilkan kata sandi",
+  hide_password: "Sembunyikan kata sandi",
 };

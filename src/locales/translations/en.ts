@@ -7,6 +7,7 @@ export default {
   theme_color_mode: "Color mode",
   theme_light: "Light",
   theme_dark: "Dark",
+  theme_system: "System",
   browser_select_server: "Select a server to see its players and rules.",
   browser_no_player_list: "No player list available",
   legacy_file: "File",
@@ -61,6 +62,7 @@ export default {
   partners: "Partners",
   recently_joined: "Recently Joined",
   nickname: "Nickname",
+  remove_recent_nickname: "Remove {{nickname}} from history",
   settings: "Settings",
   minimize: "Minimize",
   maximize: "Maximize",
@@ -112,6 +114,10 @@ export default {
   settings_import_samp_favorite_list: "Import favorite list from SA-MP data",
   settings_reset_application_data:
     "Reset application data (clears settings and lists)",
+  settings_reset_application_data_confirmation_title: "Reset application data?",
+  settings_reset_application_data_confirmation_description:
+    "All launcher settings and server lists will be cleared. This action cannot be undone.",
+  reset: "Reset",
   settings_new_update_available: "⚠ New Update Available. Click to Download! ⚠",
   settings_credits_made_by: "Made with ❤️ by",
   settings_credits_view_source_on_github: "View source code on GitHub",
@@ -180,4 +186,6 @@ export default {
     "Unable to find custom game executable!",
   unable_to_find_custom_game_exe_description:
     "The specified custom game executable file could not be found in the GTA: San Andreas directory. Please check it in Settings -> Advance tab.",
+  show_password: "Show password",
+  hide_password: "Hide password",
 };

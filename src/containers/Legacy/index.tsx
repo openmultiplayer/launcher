@@ -1,10 +1,11 @@
 import { shell } from "@tauri-apps/api";
 import { appWindow } from "@tauri-apps/api/window";
-import { ReactNode, useMemo, useState } from "react";
+import { KeyboardEvent, ReactNode, useMemo, useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
+import NicknameAutocomplete from "../../components/NicknameAutocomplete";
 import { images } from "../../constants/images";
-import { useRecentNicknames } from "../../hooks/useRecentNicknames";
+import { summarizeServers } from "../../utils/serverDisplay";
 import { useAddThirdPartyServerModal } from "../../states/addThirdPartyServerModal";
 import { useAppState } from "../../states/app";
 import {
@@ -16,6 +17,7 @@ import { usePersistentServers } from "../../states/servers";
 import { useSettings } from "../../states/settings";
 import { useSettingsModal } from "../../states/settingsModal";
 import { useTheme } from "../../states/theme";
+import { useModalPresence } from "../../hooks/useModalPresence";
 import {
   exportFavoriteListFile,
   importFavoriteListFile,
@@ -23,6 +25,7 @@ import {
 import { fetchServers, languageFilters } from "../../utils/helpers";
 import { queryServer } from "../../utils/query";
 import { copyServerInfo } from "../../utils/serverInfo";
+import { handleTabListKeyDown } from "../../utils/tabKeyboard";
 import { getServerEndpoint, ListType } from "../../utils/types";
 import { Browser } from "../MainBody/useBrowser";
 import Dialog from "./Dialog";
@@ -34,12 +37,11 @@ import {
   LegacyField,
   LegacyIcon,
   LegacyLink,
-  LegacyNickname,
   LegacyText,
   LegacyTextInput,
   legacyInput,
 } from "./Controls";
-import { legacyColor as color, webStyle } from "./styles";
+import { LegacyView, legacyColor as color, webStyle } from "./styles";
 import { Inspector, SideLists } from "./Inspector";
 import MenuBar, { Command, CommandIcon } from "./MenuBar";
 import { legacyIcons } from "./icons";
@@ -67,9 +69,8 @@ export default function LegacyBrowser({
     useGenericTempState();
   const { legacySideLists: sideLists, showLegacySideLists: showSideLists } =
     useGenericPersistentState();
-  const { nickName, recentNicknames, setNickName } = useSettings();
-  const { dropdownOpen, openDropdown, closeDropdown, selectNickname } =
-    useRecentNicknames(setNickName);
+  const { nickName, recentNicknames, setNickName, removeRecentNickname } =
+    useSettings();
   const {
     favorites,
     removeFromFavorites,
@@ -78,37 +79,25 @@ export default function LegacyBrowser({
   } = usePersistentServers();
   const { showPrompt, setServer } = useJoinServerPrompt();
   const { nativeAppVersion, version } = useAppState();
-  const { themeType, setTheme } = useTheme();
+  const { themePreference, cycleTheme } = useTheme();
   const [dialog, setDialog] = useState<"search" | "about" | null>(null);
+  const { mounted: dialogMounted, closing: dialogClosing } = useModalPresence(
+    dialog !== null
+  );
+  const lastDialog = useRef<"search" | "about">("search");
+  if (dialog) lastDialog.current = dialog;
   const [inspector, setInspector] = useState(true);
   const [status, setStatus] = useState(true);
   const [width, setWidth] = useState(0.3);
   const [height, setHeight] = useState(0.55);
+  const [toolbarTabStop, setToolbarTabStop] = useState(0);
   const isFavorite =
     selected &&
     favorites.some(
       (row) => getServerEndpoint(row) === getServerEndpoint(selected)
     );
   const summary = useMemo(() => {
-    const seen = new Set<string>();
-    let players = 0;
-    let slots = 0;
-    for (const row of rows) {
-      const endpoint = getServerEndpoint(row);
-      if (seen.has(endpoint)) continue;
-      seen.add(endpoint);
-      if (Number.isFinite(row.playerCount) && row.playerCount > 0)
-        players += row.playerCount;
-      if (Number.isFinite(row.maxPlayers) && row.maxPlayers > 0)
-        slots += row.maxPlayers;
-    }
-    const format = new Intl.NumberFormat(i18n.resolvedLanguage ?? "en");
-    return {
-      count: seen.size,
-      servers: format.format(seen.size),
-      players: format.format(players),
-      slots: format.format(slots),
-    };
+    return summarizeServers(rows, i18n.resolvedLanguage ?? "en");
   }, [rows, i18n.resolvedLanguage]);
 
   function openSelected() {
@@ -257,9 +246,8 @@ export default function LegacyBrowser({
         },
         { ...find, separator: true },
         {
-          label: t("legacy_dark_mode"),
-          checked: themeType === "dark",
-          run: () => setTheme(themeType === "dark" ? "light" : "dark"),
+          label: `${t("theme_color_mode")}: ${t(`theme_${themePreference}`)}`,
+          run: cycleTheme,
         },
         {
           label: t("legacy_reset_layout"),
@@ -289,68 +277,104 @@ export default function LegacyBrowser({
     },
   ];
 
-  const suggestions = dropdownOpen ? recentNicknames : [];
+  const toolbarCommands = [
+    connect,
+    add,
+    remove,
+    refresh,
+    master,
+    copy,
+    properties,
+    settings,
+    help,
+    about,
+  ];
+  const toolbarCandidate = toolbarCommands[toolbarTabStop];
+  const activeToolbarTabStop =
+    toolbarCandidate && !toolbarCandidate.disabled
+      ? toolbarTabStop
+      : Math.max(
+          0,
+          toolbarCommands.findIndex((command) => !command.disabled)
+        );
+
+  function handleToolbarKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const buttons = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>(
+        "button:not([disabled])"
+      )
+    );
+    if (buttons.length === 0) return;
+    const current = buttons.indexOf(
+      document.activeElement as HTMLButtonElement
+    );
+    if (current < 0) return;
+
+    let next = current;
+    if (event.key === "ArrowLeft")
+      next = (current - 1 + buttons.length) % buttons.length;
+    else if (event.key === "ArrowRight") next = (current + 1) % buttons.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = buttons.length - 1;
+
+    event.preventDefault();
+    event.stopPropagation();
+    buttons[next]?.focus();
+  }
 
   return (
     <View role="main" style={styles.browser}>
       <View style={[styles.bar, styles.navigation]}>
         <MenuBar menus={menus} />
       </View>
-      <View
-        style={[
-          styles.bar,
-          styles.toolbar,
-          suggestions.length > 0 && styles.toolbarOpen,
-        ]}
-        accessibilityRole="toolbar"
-        accessibilityLabel={t("legacy_server_actions")}
-      >
-        {[
-          connect,
-          add,
-          remove,
-          refresh,
-          master,
-          copy,
-          properties,
-          settings,
-          help,
-          about,
-        ].map((command) => {
-          const divider = command.separator || command === add;
-          return (
-            <LegacyButton
-              key={command.label}
-              disabled={command.disabled}
-              title={command.label}
-              aria-label={command.label}
-              style={{
-                ...toolbarButton,
-                ...(divider && { marginInlineStart: 6 }),
-              }}
-              hoverStyle={toolbarHover}
-              onClick={command.run}
-            >
-              {divider && (
-                <View pointerEvents="none" style={styles.toolbarDivider} />
-              )}
-              <CommandIcon command={command} />
-            </LegacyButton>
-          );
-        })}
+      <View style={[styles.bar, styles.toolbar]}>
+        <LegacyView
+          role="toolbar"
+          aria-label={t("legacy_server_actions")}
+          style={styles.toolbarCommands}
+          onKeyDown={handleToolbarKeyDown}
+        >
+          {toolbarCommands.map((command, commandIndex) => {
+            const divider = command.separator || command === add;
+            return (
+              <LegacyButton
+                key={command.label}
+                disabled={command.disabled}
+                title={command.label}
+                aria-label={command.label}
+                tabIndex={
+                  commandIndex === activeToolbarTabStop && !command.disabled
+                    ? 0
+                    : -1
+                }
+                onFocus={() => setToolbarTabStop(commandIndex)}
+                style={{
+                  ...toolbarButton,
+                  ...(divider && { marginInlineStart: 6 }),
+                }}
+                hoverStyle={toolbarHover}
+                onClick={command.run}
+              >
+                {divider && <View style={styles.toolbarDivider} />}
+                <CommandIcon command={command} />
+              </LegacyButton>
+            );
+          })}
+        </LegacyView>
         <View style={styles.nickname}>
           <label htmlFor="legacy-nickname" style={{ color: color.quiet }}>
-            {t("name")}
+            {t("nickname")}
           </label>
-          <LegacyNickname
+          <NicknameAutocomplete
+            inline
             id="legacy-nickname"
             value={nickName}
             onChange={setNickName}
-            onFocus={openDropdown}
-            onBlur={closeDropdown}
-            suggestions={suggestions}
-            onSelect={selectNickname}
-            inputStyle={{
+            suggestions={recentNicknames}
+            onRemove={removeRecentNickname}
+            ariaLabel={t("nickname")}
+            style={{
               width: Math.min(158, Math.max(70, windowWidth * 0.16)),
               height: 22,
               minHeight: 0,
@@ -379,7 +403,7 @@ export default function LegacyBrowser({
           open.mp
         </LegacyButton>
       </View>
-      <View nativeID="legacy-workspace" style={styles.workspace}>
+      <View id="legacy-workspace" style={styles.workspace}>
         {children}
         {sideLists && (
           <>
@@ -393,7 +417,7 @@ export default function LegacyBrowser({
               onChange={setWidth}
             />
             <View
-              nativeID="legacy-sidebar"
+              id="legacy-sidebar"
               role="complementary"
               style={[
                 styles.sidebar,
@@ -413,17 +437,27 @@ export default function LegacyBrowser({
         )}
       </View>
       {inspector && <Inspector server={selected} />}
-      <View
-        role="navigation"
-        accessibilityLabel={t("legacy_servers")}
+      <LegacyView
+        role="tablist"
+        aria-label={t("legacy_servers")}
         style={styles.tabs}
+        onKeyDown={(event) =>
+          handleTabListKeyDown(
+            event,
+            tabs.map(({ value }) => value),
+            listType,
+            setListType
+          )
+        }
       >
         {tabs.map(({ value, label }) => {
           const selected = listType === value;
           return (
             <LegacyButton
               key={value}
-              aria-pressed={selected}
+              role="tab"
+              aria-selected={selected}
+              tabIndex={0}
               data-legacy-selected={selected}
               style={{
                 ...tabStyle,
@@ -435,7 +469,7 @@ export default function LegacyBrowser({
             </LegacyButton>
           );
         })}
-      </View>
+      </LegacyView>
       {status && (
         <View style={styles.status}>
           <LegacyText role="status" style={styles.statusText}>
@@ -443,12 +477,15 @@ export default function LegacyBrowser({
           </LegacyText>
         </View>
       )}
-      {dialog && (
+      {dialogMounted && (
         <Dialog
-          title={t(dialog === "search" ? "legacy_find" : "legacy_about")}
+          title={t(
+            lastDialog.current === "search" ? "legacy_find" : "legacy_about"
+          )}
           onClose={() => setDialog(null)}
+          closing={dialogClosing}
         >
-          {dialog === "search" ? (
+          {lastDialog.current === "search" ? (
             <>
               <LegacyField label={t("search_for_server_hostname_mode")}>
                 <LegacyTextInput
@@ -568,7 +605,11 @@ const styles = StyleSheet.create({
     minHeight: 27,
   },
   toolbar: webStyle({ minHeight: 32, overflowX: "auto" }),
-  toolbarOpen: { overflow: "visible", zIndex: 4 },
+  toolbarCommands: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
   toolbarDivider: {
     position: "absolute",
     top: 0,
@@ -576,6 +617,7 @@ const styles = StyleSheet.create({
     start: -5,
     width: 1,
     backgroundColor: color.edge,
+    pointerEvents: "none",
   },
   nickname: {
     flexDirection: "row",

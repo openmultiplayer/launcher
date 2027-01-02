@@ -128,6 +128,7 @@ export default {
   theme_color_mode: "Режим боја",
   theme_light: "Светло",
   theme_dark: "Тамно",
+  theme_system: "Системски",
   browser_select_server: "Изаберите сервер да бисте видели играче и правила.",
   browser_no_player_list: "Списак играча није доступан",
   legacy_file: "Датотека",
@@ -183,4 +184,9 @@ export default {
     "Није могуће ажурирати фасциклу кеша модела",
   legacy_totals_few:
     "Сервери: {{servers}} · Играчи: {{players}} · Укупно места: {{slots}}",
+  settings_reset_application_data_confirmation_title: "Ресетовати податке апликације?",
+  settings_reset_application_data_confirmation_description: "Сва подешавања покретача и листе сервера биће избрисани. Ова радња се не може поништити.",
+  reset: "Ресетуј",
+  show_password: "Прикажи лозинку",
+  hide_password: "Сакриј лозинку",
 };

@@ -111,6 +111,7 @@ export default {
   theme_color_mode: "Színmód",
   theme_light: "Világos",
   theme_dark: "Sötét",
+  theme_system: "Rendszer",
   browser_select_server:
     "Válassz egy szervert a játékosok és a szabályok megtekintéséhez.",
   browser_no_player_list: "A játékoslista nem érhető el",
@@ -184,4 +185,9 @@ export default {
     "Az egyéni játékfuttató fájl nem található",
   unable_to_find_custom_game_exe_description:
     "A megadott futtatható fájl nem található a GTA: San Andreas mappájában. Ellenőrizd a fájl nevét a Beállítások → Speciális lapon.",
+  settings_reset_application_data_confirmation_title: "Alkalmazásadatok törlése?",
+  settings_reset_application_data_confirmation_description: "Minden indítóbeállítás és szerverlista törlődik. Ez a művelet nem vonható vissza.",
+  reset: "Törlés",
+  show_password: "Jelszó megjelenítése",
+  hide_password: "Jelszó elrejtése",
 };
